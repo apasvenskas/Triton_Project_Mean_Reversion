@@ -1,0 +1,45 @@
+{
+  "written": "2026-11-15 12:59:59 PST",
+  "note": "Fixed before any crowding-cap metric was computed; never edited afterwards.",
+  "benchmarks": {
+    "B1": "confluence_v1 (10 concurrent, 2 per sector, no same-bar cap)",
+    "B2": "confluence_v1 + VIX guard < 40 on both long sleeves (vix_max_for_entry)"
+  },
+  "grid": {
+    "PH_bar_k1": "F1 panic_hammer entries per bar: max_per_sector=2, bar_ph=1",
+    "PH_bar_k2": "F1 panic_hammer entries per bar: max_per_sector=2, bar_ph=2",
+    "PH_bar_k3": "F1 panic_hammer entries per bar: max_per_sector=2, bar_ph=3",
+    "PH_bar_k4": "F1 panic_hammer entries per bar: max_per_sector=2, bar_ph=4",
+    "ALL_bar_k1": "F1b all-sleeve entries per bar: max_per_sector=2, bar_all=1",
+    "ALL_bar_k2": "F1b all-sleeve entries per bar: max_per_sector=2, bar_all=2",
+    "ALL_bar_k3": "F1b all-sleeve entries per bar: max_per_sector=2, bar_all=3",
+    "ALL_bar_k4": "F1b all-sleeve entries per bar: max_per_sector=2, bar_all=4",
+    "SEC_max1": "F2 sector: max_per_sector=1",
+    "SEC_bar1": "F2 sector: max_per_sector=2, bar_sector=1",
+    "PH_conc4": "F3 panic_hammer concurrency: max_per_sector=2, conc_ph=4",
+    "PH_conc5": "F3 panic_hammer concurrency: max_per_sector=2, conc_ph=5",
+    "PH_conc6": "F3 panic_hammer concurrency: max_per_sector=2, conc_ph=6"
+  },
+  "interaction": "every grid cell is also run with the VIX < 40 guard (diagnostic only, not selectable)",
+  "sizing": "1%/R, idle tbill (headline) and idle none (pure trading), 2x gross cap, 10 bps RT; 20 / 30 bps stress",
+  "design_window": "2019-01-02 -> 2023-12-29 on bars truncated at 2023-12-29",
+  "plateau": "ordinal families: interior cells only (k=2,3; conc 5), both neighbours must strictly beat B1 on Sharpe, Calmar and 2020 MaxDD; sector pair: the other sector cell must do the same",
+  "C1": "cell strictly beats B1 on 2019-2023 Sharpe, Calmar, MaxDD % and $, and 2020 intra-year MaxDD (idle tbill), and passes the plateau rule",
+  "selection": "among C1 passes: highest neighbour-averaged 2019-2023 Sharpe (cell + its neighbours); ties -> less restrictive cell. No pass -> 'best attempt' = highest neighbour-averaged Sharpe among selectable cells (reported, never promoted)",
+  "C2": [
+    "2019-2023 mean net_R >= B1",
+    "profit factor >= B1",
+    "matched random-entry lift_R >= B1 (k >= 20 per trade, same symbol / period / sleeve geometry)",
+    "idle none Sharpe >= B1 and idle none Calmar >= B1",
+    "at 20 and 30 bps RT: P&L > 0 and Sharpe, Calmar, MaxDD % strictly better than B1 at the same cost"
+  ],
+  "C3": [
+    "2019-2026 Sharpe, Calmar, MaxDD strictly better than B1",
+    "2019-2026 CAGR >= B1 - 0.5 pp",
+    "2024-2026 P&L >= 95% of B1's",
+    "2020: return >= B1 and intra-year MaxDD strictly better",
+    "every other year 2019, 2021-2026: return >= B1 - 1.0 pp and intra-year MaxDD >= B1 - 1.0 pp"
+  ],
+  "holdout_caveat": "gap_pead / panic_hammer and their geometry came from a screen that saw 2019-2026 (confluence_v1 report), and the short_alpha study already reported B1 / B2 on 2024-2026 (including April 2025). 2024-2026 is therefore a confirmation run for a mechanism frozen on 2019-2023, not a clean holdout of the long signals.",
+  "script_sha16": "330e6bcd4fb00d76"
+}

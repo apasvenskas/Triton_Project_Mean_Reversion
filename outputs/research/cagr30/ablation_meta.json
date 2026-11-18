@@ -1,0 +1,18 @@
+{
+  "r1_spearman_design_vs_holdout": -0.6405775075987842,
+  "dsr": {
+    "trials": 48,
+    "sr_daily": 0.06410295206909382,
+    "sr_annual": 1.0176028168794935,
+    "sr0_daily_expected_max_of_noise": 0.02762643607241172,
+    "sr0_annual": 0.43855607675175245,
+    "dsr_probability": 0.8425890400272282,
+    "psr_vs_zero": 0.9613386619400767,
+    "T_days": 763,
+    "skew": 0.03293617540066912,
+    "kurtosis": 6.45699187477749
+  },
+  "pick_holdout_rank": 34,
+  "pick_design_rank": 1,
+  "seconds": 81.8
+}

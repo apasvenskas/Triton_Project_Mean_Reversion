@@ -1,0 +1,115 @@
+{
+  "taken": "2026-11-15 21:10:52 UTC",
+  "cache_dir": "data/cache",
+  "price_files": {
+    "1D": 98,
+    "1H": 98
+  },
+  "extended_daily_files": [],
+  "files": {
+    "news_candidates.parquet": {
+      "exists": true,
+      "rows": 921,
+      "bytes": 227642,
+      "columns": [
+        "symbol",
+        "entry_ts",
+        "signal_ts",
+        "has_news",
+        "news_count",
+        "articles_json"
+      ],
+      "signal_ts_min": "2021-01-04",
+      "signal_ts_max": "2026-10-20",
+      "entry_ts_min": "2021-01-04",
+      "entry_ts_max": "2026-10-21",
+      "n_symbols": 84
+    },
+    "gemini_catalyst_scores.parquet": {
+      "exists": true,
+      "rows": 539,
+      "bytes": 54079,
+      "columns": [
+        "cache_key",
+        "symbol",
+        "entry_ts",
+        "catalyst_type",
+        "sentiment_score",
+        "materiality_score",
+        "novelty_score",
+        "is_oversold_overreaction",
+        "is_structural_thesis_break",
+        "updated_utc"
+      ],
+      "entry_ts_min": "2021-01-05",
+      "entry_ts_max": "2026-10-20",
+      "n_symbols": 83
+    },
+    "news_candidates_longterm.parquet": {
+      "exists": false
+    },
+    "gemini_catalyst_scores_v2_longterm.parquet": {
+      "exists": false
+    },
+    "fmp_fundamentals.parquet": {
+      "exists": false
+    }
+  },
+  "universe_files": [],
+  "env_files_loaded": [],
+  "keys_present": {
+    "ALPACA_API_KEY": false,
+    "ALPACA_SECRET_KEY": false,
+    "FMP_API_KEY": false,
+    "GEMINI_API_KEY": false,
+    "FRED_KEY": false
+  },
+  "news_detail": {
+    "share_with_news": 0.5852334419109664,
+    "articles": 1808,
+    "what": "Sleeve 1 (refined, 1H) long candidates only"
+  },
+  "gemini_detail": {
+    "catalyst_types": {
+      "unconfirmed_noise": 269,
+      "earnings_guidance": 69,
+      "analyst_action": 62,
+      "product_contract": 46,
+      "legal_regulatory": 45,
+      "macro_sector_sympathy": 38,
+      "management_governance": 10
+    },
+    "structural_thesis_break": 25,
+    "veto_like (sentiment <= -0.5 & materiality >= 0.65)": 44,
+    "by_year": {
+      "2021": 74,
+      "2022": 99,
+      "2023": 99,
+      "2024": 81,
+      "2025": 99,
+      "2026": 87
+    }
+  },
+  "coverage_of_candidates": {
+    "S01_gapdn": {
+      "candidates_2019_2023": 235,
+      "with_cached_news_pm1d": 6
+    },
+    "S02_gapdn_spy_up": {
+      "candidates_2019_2023": 134,
+      "with_cached_news_pm1d": 5
+    },
+    "S05_gapdn_vol3_spy_up": {
+      "candidates_2019_2023": 87,
+      "with_cached_news_pm1d": 4
+    },
+    "gap_pead": {
+      "candidates_2019_2023": 197,
+      "with_cached_news_pm1d": 0
+    },
+    "panic_hammer": {
+      "candidates_2019_2023": 165,
+      "with_cached_news_pm1d": 1
+    }
+  }
+}

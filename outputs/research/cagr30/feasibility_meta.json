@@ -1,0 +1,28 @@
+{
+  "rf": 0.04,
+  "years": 5,
+  "sd_R": 1.1433615787562412,
+  "cost_R_per_bp_rt": 0.0031409318819492545,
+  "median_stop_pct": 0.030809008912333673,
+  "measured": {
+    "design": {
+      "trades_per_year": 72.33333333333333,
+      "mean_R_net": 0.12226687332603099,
+      "mean_R_gross": 0.15324119853183188,
+      "sd_R": 1.202208875696073,
+      "trade_sharpe": 0.1017018554743568,
+      "implied_annual_sharpe_indep": 0.8649641663682085
+    },
+    "holdout": {
+      "trades_per_year": 60.46248789932236,
+      "mean_R_net": 0.014667220380038341,
+      "mean_R_gross": 0.046550842215388355,
+      "sd_R": 1.0644587421190879,
+      "trade_sharpe": 0.013779040745946942,
+      "implied_annual_sharpe_indep": 0.10714255314086618
+    }
+  },
+  "kelly_min_sharpe_30": 0.7211102550927979,
+  "kelly_min_sharpe_20": 0.565685424949238,
+  "seconds": 9.1
+}

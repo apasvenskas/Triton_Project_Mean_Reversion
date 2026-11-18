@@ -1,0 +1,229 @@
+--- a/backtest/triple_barrier_engine.py
++++ b/backtest/triple_barrier_engine.py
+@@ -152,16 +152,20 @@
+     sector_col: str = "cap_group"            # events column holding the sector bucket
+     priority_col: Optional[str] = None       # same-bar entries are ranked by this column, then by symbol
+     priority_ascending: bool = True
++    max_entries_per_bar: Optional[int] = None             # at most k NEW entries on one entry bar (every sector)
++    max_entries_per_bar_per_sector: Optional[int] = None  # at most k NEW entries per sector bucket on one entry bar
+ 
+     def __post_init__(self) -> None:
+-        for name in ("max_concurrent_positions", "max_per_sector"):
++        for name in ("max_concurrent_positions", "max_per_sector", "max_entries_per_bar",
++                     "max_entries_per_bar_per_sector"):
+             v = getattr(self, name)
+             if v is not None and v < 1:
+                 raise ValueError(f"{name} must be >= 1 or None")
+ 
+     @property
+     def active(self) -> bool:
+-        return self.max_concurrent_positions is not None or self.max_per_sector is not None
++        return any(v is not None for v in (self.max_concurrent_positions, self.max_per_sector,
++                                           self.max_entries_per_bar, self.max_entries_per_bar_per_sector))
+ 
+ 
+ @dataclass
+@@ -706,20 +710,24 @@
+ 
+ 
+ def apply_portfolio_caps(events: pd.DataFrame, pp: PortfolioParams, taken_col: str = "taken") -> pd.DataFrame:
+-    """Enforce max_concurrent_positions / max_per_sector on the would-be-taken events.
++    """Enforce max_concurrent_positions / max_per_sector / max_entries_per_bar / max_entries_per_bar_per_sector on
++    the would-be-taken events.
+ 
+     Events are walked in entry order (same-bar entries ranked by `priority_col`, then symbol). An entry
+     is blocked when the positions still open at its entry bar (exit_ts >= entry_ts: a position that
+-    exits later in the same bar still occupies its slot at the open) already fill a cap. Blocking is
+-    decided from earlier accepted trades only, so it is causal. Adds `cap_blocked`; `taken_col` loses
+-    the blocked events.
++    exits later in the same bar still occupies its slot at the open) already fill a cap, or when the
++    entries already ACCEPTED on the same entry bar fill a per-bar cap (all sectors, or its sector bucket).
++    Blocking is decided from earlier accepted trades and the current bar's ranking only, so it is causal;
++    a blocked entry never occupies a slot or a per-bar count. Adds `cap_blocked`; `taken_col` loses the
++    blocked events. With both per-bar fields None the walk is the original one.
+     """
+     out = events.copy()
+     out["cap_blocked"] = False
+     if not pp.active:
+         return out
+-    if pp.max_per_sector is not None and pp.sector_col not in out.columns:
+-        raise KeyError(f"max_per_sector needs a '{pp.sector_col}' column on the events")
++    if (pp.max_per_sector is not None or pp.max_entries_per_bar_per_sector is not None) \
++            and pp.sector_col not in out.columns:
++        raise KeyError(f"max_per_sector / max_entries_per_bar_per_sector need a '{pp.sector_col}' column on the events")
+     cand = out[out[taken_col].astype(bool) & out["entry_ts"].notna() & out["exit_ts"].notna()].copy()
+     if cand.empty:
+         return out
+@@ -735,16 +743,24 @@
+     sectors = cand[pp.sector_col].astype(str).to_numpy() if pp.sector_col in cand.columns else None
+     open_pos: List[Tuple[pd.Timestamp, Optional[str]]] = []
+     blocked = []
++    cur_bar, n_bar, n_bar_sec = None, 0, {}
+     for k, (idx, entry, exit_) in enumerate(zip(cand.index, cand["_entry"], cand["_exit"])):
++        if entry != cur_bar:                                  # new entry bar: reset the per-bar counters
++            cur_bar, n_bar, n_bar_sec = entry, 0, {}
+         open_pos = [p for p in open_pos if p[0] >= entry]
+         sec = sectors[k] if sectors is not None else None
+         full = pp.max_concurrent_positions is not None and len(open_pos) >= pp.max_concurrent_positions
+         crowded = (pp.max_per_sector is not None
+                    and sum(1 for p in open_pos if p[1] == sec) >= pp.max_per_sector)
+-        if full or crowded:
++        bar_full = pp.max_entries_per_bar is not None and n_bar >= pp.max_entries_per_bar
++        bar_crowded = (pp.max_entries_per_bar_per_sector is not None
++                       and n_bar_sec.get(sec, 0) >= pp.max_entries_per_bar_per_sector)
++        if full or crowded or bar_full or bar_crowded:
+             blocked.append(idx)
+         else:
+             open_pos.append((exit_, sec))
++            n_bar += 1
++            n_bar_sec[sec] = n_bar_sec.get(sec, 0) + 1
+     out.loc[blocked, "cap_blocked"] = True
+     out[taken_col] = out[taken_col].astype(bool) & ~out["cap_blocked"]
+     return out
+--- a/backtest/portfolio_sim.py
++++ b/backtest/portfolio_sim.py
+@@ -516,8 +516,10 @@
+     2. one position per SYMBOL across sleeves: walking in entry order (same-bar ties: strength descending, then
+        sleeve order, then symbol), an entry is blocked while any sleeve still holds that symbol (exit_ts >= entry_ts)
+        -> `cross_blocked`;
+-    3. the global PortfolioParams caps (max_concurrent_positions / max_per_sector) are applied to the survivors with
+-       backtest.triple_barrier_engine.apply_portfolio_caps, ranked by `strength_col` -> `cap_blocked`.
++    3. the global PortfolioParams caps (max_concurrent_positions / max_per_sector, and the optional per-bar crowding
++       caps max_entries_per_bar / max_entries_per_bar_per_sector) are applied to the survivors with
++       backtest.triple_barrier_engine.apply_portfolio_caps, ranked by `strength_col` (descending) then symbol ->
++       `cap_blocked`. The per-bar caps count entries accepted on the same entry bar across every sleeve.
+     Every decision uses earlier accepted trades only (causal). Returns all rows; `taken` is the final book.
+     """
+     from backtest.triple_barrier_engine import apply_portfolio_caps
+--- a/tests/test_confluence.py
++++ b/tests/test_confluence.py
+@@ -276,3 +276,129 @@
+     nv = ev[ev["symbol"] == "NVDA"]
+     assert (pd.to_datetime(nv["signal_session"]) >= "2023-01-01").all()
+     assert (pd.to_datetime(ev["entry_ts"], utc=True) > pd.to_datetime(ev["signal_ts"], utc=True)).all()
++
++
++# --------------------------------------------------------------------------------------
++# Per-bar crowding caps (SEC_bar1 = max_entries_per_bar_per_sector=1)
++# --------------------------------------------------------------------------------------
++def _crowd_events():
++    t = lambda d: pd.Timestamp(d, tz="UTC")  # noqa: E731
++    ev = pd.DataFrame([
++        # bar 1: three XLK names and one XLF name; strengths decide the order inside the bar
++        dict(symbol="AAA", cap_group="XLK", entry_ts=t("2024-01-02"), exit_ts=t("2024-02-01"), signal_strength=2.0),
++        dict(symbol="BBB", cap_group="XLK", entry_ts=t("2024-01-02"), exit_ts=t("2024-02-01"), signal_strength=3.0),
++        dict(symbol="CCC", cap_group="XLK", entry_ts=t("2024-01-02"), exit_ts=t("2024-02-01"), signal_strength=1.0),
++        dict(symbol="DDD", cap_group="XLF", entry_ts=t("2024-01-02"), exit_ts=t("2024-02-01"), signal_strength=0.5),
++        # bar 2: another XLK name (one XLK position already open, max_per_sector=2 still has room)
++        dict(symbol="EEE", cap_group="XLK", entry_ts=t("2024-01-03"), exit_ts=t("2024-02-01"), signal_strength=1.0),
++        # bar 3: equal strengths in XLE -> symbol order breaks the tie
++        dict(symbol="GGG", cap_group="XLE", entry_ts=t("2024-01-04"), exit_ts=t("2024-02-01"), signal_strength=1.0),
++        dict(symbol="FFF", cap_group="XLE", entry_ts=t("2024-01-04"), exit_ts=t("2024-02-01"), signal_strength=1.0),
++    ])
++    ev["taken"] = True
++    return ev
++
++
++SEC_BAR1 = PortfolioParams(max_concurrent_positions=10, max_per_sector=2, priority_col="signal_strength",
++                           priority_ascending=False, max_entries_per_bar_per_sector=1)
++
++
++def test_sec_bar1_one_new_entry_per_sector_per_bar_ranked_by_strength():
++    from backtest.triple_barrier_engine import apply_portfolio_caps
++    out = apply_portfolio_caps(_crowd_events(), SEC_BAR1)
++    got = dict(zip(out["symbol"], out["taken"]))
++    assert got["BBB"] and not got["AAA"] and not got["CCC"]      # strongest XLK name only on bar 1
++    assert got["DDD"]                                           # other buckets are unaffected
++    assert got["EEE"]                                           # next bar: counter reset, sector cap (2) has room
++    assert got["FFF"] and not got["GGG"]                        # equal strength -> symbol order (FFF < GGG)
++    assert sorted(out.loc[out["cap_blocked"], "symbol"]) == ["AAA", "CCC", "GGG"]
++    tk = out[out["taken"]]
++    assert tk.groupby(["entry_ts", "cap_group"]).size().max() == 1
++
++
++def test_per_bar_caps_none_is_backward_compatible():
++    from backtest.triple_barrier_engine import apply_portfolio_caps
++    rng = np.random.default_rng(11)
++    t0 = pd.Timestamp("2024-01-02", tz="UTC")
++    n = 300
++    entry = t0 + pd.to_timedelta(rng.integers(0, 60, n), unit="D")
++    ev = pd.DataFrame({"symbol": [f"S{i:03d}" for i in range(n)], "cap_group": rng.choice(list("ABCDE"), n),
++                       "entry_ts": entry, "exit_ts": entry + pd.to_timedelta(rng.integers(0, 15, n), unit="D"),
++                       "signal_strength": rng.uniform(0, 3, n).round(1), "taken": rng.random(n) < 0.9})
++    old = PortfolioParams(max_concurrent_positions=6, max_per_sector=2, priority_col="signal_strength",
++                          priority_ascending=False)
++    assert old.max_entries_per_bar is None and old.max_entries_per_bar_per_sector is None
++    a = apply_portfolio_caps(ev, old)
++    b = apply_portfolio_caps(ev, dataclasses.replace(old, max_entries_per_bar=None, max_entries_per_bar_per_sector=None))
++    assert a.equals(b)
++    assert PortfolioParams(3, 2, priority_col="signal_strength").max_entries_per_bar_per_sector is None   # positional
++    assert PortfolioParams(max_entries_per_bar_per_sector=1).active
++    for bad in (dict(max_entries_per_bar=0), dict(max_entries_per_bar_per_sector=0)):
++        with pytest.raises(ValueError):
++            PortfolioParams(**bad)
++    with pytest.raises(KeyError):
++        apply_portfolio_caps(ev.drop(columns=["cap_group"]), PortfolioParams(max_entries_per_bar_per_sector=1))
++
++
++def test_per_bar_caps_are_causal_and_blocked_entries_hold_no_slot():
++    from backtest.triple_barrier_engine import apply_portfolio_caps
++    ev = _crowd_events()
++    pp = dataclasses.replace(SEC_BAR1, max_concurrent_positions=2)
++    full = apply_portfolio_caps(ev, pp)
++    # prefix invariance: decisions on earlier bars never depend on later events
++    for cut in sorted(ev["entry_ts"].unique()):
++        pre = apply_portfolio_caps(ev[ev["entry_ts"] <= cut], pp)
++        assert pre["taken"].equals(full.loc[pre.index, "taken"])
++    # bar 1 accepts BBB + DDD (2 slots); the blocked AAA / CCC hold nothing, so the book is full on bar 2 only
++    # because of BBB and DDD
++    got = dict(zip(full["symbol"], full["taken"]))
++    assert got["BBB"] and got["DDD"] and not got["EEE"] and not got["FFF"]
++    # shuffled input -> identical decisions (deterministic ranking)
++    again = apply_portfolio_caps(ev.sample(frac=1.0, random_state=5), SEC_BAR1).sort_index()
++    assert again["taken"].equals(apply_portfolio_caps(ev, SEC_BAR1)["taken"])
++
++
++def test_max_entries_per_bar_global():
++    from backtest.triple_barrier_engine import apply_portfolio_caps
++    out = apply_portfolio_caps(_crowd_events(), PortfolioParams(priority_col="signal_strength", priority_ascending=False,
++                                                                max_entries_per_bar=2))
++    got = dict(zip(out["symbol"], out["taken"]))
++    assert got["BBB"] and got["AAA"] and not got["CCC"] and not got["DDD"]   # top 2 by strength on bar 1
++    assert got["EEE"] and got["FFF"] and got["GGG"]
++
++
++def test_combine_sleeves_enforces_sec_bar1_across_sleeves():
++    t = lambda d: pd.Timestamp(d, tz="UTC")  # noqa: E731
++    lab = sorted(LABELLED_EXITS)[0]
++
++    def ev(rows):
++        return pd.DataFrame([dict(entry_ts=t(e), exit_ts=t(x), symbol=sym, signal_strength=st, taken=True,
++                                  exit_reason=lab) for sym, e, x, st in rows])
++    sectors = {"AAA": "XLK", "BBB": "XLK", "CCC": "XLF", "DDD": "XLK"}
++    evs = {"gap_pead": ev([("AAA", "2024-01-02", "2024-01-20", 2.0), ("CCC", "2024-01-02", "2024-01-20", 1.0),
++                           ("DDD", "2024-01-03", "2024-01-20", 0.5)]),
++           "panic_hammer": ev([("BBB", "2024-01-02", "2024-01-20", 3.0), ("AAA", "2024-01-02", "2024-01-25", 2.5)])}
++    book = combine_sleeves(evs, SEC_BAR1, sector_of=sectors.get)
++    key = {(r.sleeve, r.symbol): (bool(r.taken), bool(r.cross_blocked), bool(r.cap_blocked)) for r in book.itertuples()}
++    # one position per symbol first: panic_hammer's AAA (2.5) outranks gap_pead's AAA (2.0) -> the latter is cross-blocked
++    assert key[("gap_pead", "AAA")] == (False, True, False)
++    # SEC_bar1 across sleeves on bar 1: BBB (3.0, panic_hammer) is the XLK entry; AAA (2.5, panic_hammer) is cap-blocked
++    assert key[("panic_hammer", "BBB")] == (True, False, False)
++    assert key[("panic_hammer", "AAA")] == (False, False, True)
++    assert key[("gap_pead", "CCC")] == (True, False, False)
++    # bar 2: the counter resets and the blocked AAA holds no slot -> DDD joins BBB in XLK (max_per_sector=2)
++    assert key[("gap_pead", "DDD")] == (True, False, False)
++    free = combine_sleeves(evs, dataclasses.replace(SEC_BAR1, max_entries_per_bar_per_sector=None),
++                           sector_of=sectors.get)
++    assert free.loc[free["cap_blocked"], "symbol"].tolist() == ["DDD"]   # without SEC_bar1 the sector cap binds on bar 2
++
++
++def test_wide_universe_file_loads(tmp_path):
++    p = tmp_path / "wide_pit.csv"
++    p.write_text("symbol,sector_etf,start_date,end_date\nAAPL,XLK,,\nZZZZ,XLF,2020-03-02,\nOLDC,XLE,,2022-10-26\n"
++                 "OLDC,XLE,2024-01-02,\n")
++    u = load_universe_file(p)
++    assert list(u.columns) == ["symbol", "sector_etf", "start_date", "end_date"] and universe_is_point_in_time(u)
++    m = universe_member_mask(["AAPL", "ZZZZ", "ZZZZ", "OLDC", "OLDC", "OLDC"],
++                             ["2019-01-02", "2020-02-28", "2020-03-02", "2022-10-26", "2023-06-01", "2024-01-02"], u)
++    assert m.tolist() == [True, False, True, True, False, True]

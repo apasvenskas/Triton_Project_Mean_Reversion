@@ -1,0 +1,25 @@
+.env
+.env.*
+!.env.example
+
+# Local cache & data
+data/cache/*
+*.parquet
+!data/cache/.gitkeep
+!data/cache/news_candidates.parquet
+!data/cache/gemini_catalyst_scores.parquet
+!data/cache/vix_daily.parquet
+
+# Output artifacts
+outputs/signals/*
+outputs/research/*.pkl
+!outputs/signals/.gitkeep
+
+# Environment & builds
+venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+data/cache_wide/
+*.pkl

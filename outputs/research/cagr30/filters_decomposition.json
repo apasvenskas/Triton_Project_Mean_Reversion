@@ -1,0 +1,28 @@
+{
+  "mean_R": {
+    "refined_design": 0.0432152651686845,
+    "refined_holdout": 0.0038462687449580583,
+    "base_design": -0.014663008156350297,
+    "base_holdout": -0.014039699161218253,
+    "refined_drop": -0.03936899642372644,
+    "structural_drop_base": 0.000623308995132044,
+    "filter_premium_design": 0.0578782733250348,
+    "filter_premium_holdout": 0.01788596790617631,
+    "filter_premium_decay": -0.03999230541885849,
+    "share_structural": -0.01583248372458881,
+    "share_filter_overfit": 1.015832483724589
+  },
+  "lift_R": {
+    "refined_design": 0.013863209300613355,
+    "refined_holdout": -0.07445620825861574,
+    "base_design": -0.049628381594483566,
+    "base_holdout": -0.07193634700105103,
+    "refined_drop": -0.08831941755922909,
+    "structural_drop_base": -0.022307965406567466,
+    "filter_premium_design": 0.06349159089509693,
+    "filter_premium_holdout": -0.002519861257564704,
+    "filter_premium_decay": -0.06601145215266163,
+    "share_structural": 0.25258279575504694,
+    "share_filter_overfit": 0.7474172042449532
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "gap_pead": {
+    "ours": 194,
+    "cv1": 194,
+    "matched": 194,
+    "max_abs_netR_diff": 2.220446049250313e-16,
+    "taken_mismatch": 0
+  },
+  "panic_hammer": {
+    "ours": 165,
+    "cv1": 165,
+    "matched": 165,
+    "max_abs_netR_diff": 4.440892098500626e-16,
+    "taken_mismatch": 0
+  }
+}

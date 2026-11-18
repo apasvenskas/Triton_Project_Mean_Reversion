@@ -1,0 +1,169 @@
+{
+  "frozen_at": "2026-11-15 11:39:28 PST",
+  "script_sha16": "2d7ee4a11878159d",
+  "vix_guard": 40.0,
+  "stock_variant": "S05_gapdn_vol3_spy_up",
+  "hedge_variant": "H2t_spy_rvbreak",
+  "stock_spec": "gap_atr <= -1.5, red bar, vol_ratio >= 3, SPY close > SMA(50)",
+  "hedge_spec": "H2 trigger; trailing geometry",
+  "geometry": {
+    "S05_gapdn_vol3_spy_up": {
+      "tp_atr_mult": 3.0,
+      "sl_atr_mult": 2.0,
+      "vertical_days": 20,
+      "tie_break": "stop_first",
+      "tp_mode": "fixed_atr",
+      "tp_retrace_frac": 0.5,
+      "tp_floor_atr": 0.75,
+      "tp_floor_pct": null,
+      "sl_mode": "atr",
+      "sl_pct": null,
+      "trail_atr_mult": null,
+      "trail_pct": null,
+      "tp_milestones": null,
+      "milestone_stop": "breakeven",
+      "trail_arm_atr": null
+    },
+    "H2t_spy_rvbreak": {
+      "tp_atr_mult": 8.0,
+      "sl_atr_mult": 2.0,
+      "vertical_days": 40,
+      "tie_break": "stop_first",
+      "tp_mode": "fixed_atr",
+      "tp_retrace_frac": 0.5,
+      "tp_floor_atr": 0.75,
+      "tp_floor_pct": null,
+      "sl_mode": "atr",
+      "sl_pct": null,
+      "trail_atr_mult": 2.0,
+      "trail_pct": null,
+      "tp_milestones": null,
+      "milestone_stop": "breakeven",
+      "trail_arm_atr": 1.0
+    }
+  },
+  "portfolio": {
+    "max_concurrent_positions": 10,
+    "max_per_sector": 2,
+    "sector_col": "cap_group",
+    "priority_col": "signal_strength",
+    "priority_ascending": false
+  },
+  "sim": {
+    "initial_capital": 100000.0,
+    "sizing": "risk",
+    "risk_pct": 0.01,
+    "n_slots": 8,
+    "use_size_mult": true,
+    "max_gross_leverage": 2.0,
+    "idle": "tbill",
+    "tbill_apy": null,
+    "margin_spread": 0.015,
+    "spy_core_frac": 1.0,
+    "spy_cost_bps_per_side": 1.0,
+    "compounding": true
+  },
+  "costs": {
+    "cost_bps_per_side": 5.0,
+    "exit_cost_on_fill": false
+  },
+  "final_book": "FINAL L+S",
+  "promotion_candidate": false,
+  "G1": {
+    "stock": {
+      "selected": "S05_gapdn_vol3_spy_up",
+      "passing": [
+        "S02_gapdn_spy_up",
+        "S05_gapdn_vol3_spy_up"
+      ],
+      "best_attempt": "S05_gapdn_vol3_spy_up"
+    },
+    "hedge": {
+      "selected": "H2t_spy_rvbreak",
+      "eval": {
+        "H1s_spy_cross50_vix": {
+          "dd2020_better": true,
+          "sharpe_better": false,
+          "calmar_better": false,
+          "stress_pos": false,
+          "calmar": 0.2869301371595365,
+          "pass": false
+        },
+        "H1t_spy_cross50_vix": {
+          "dd2020_better": true,
+          "sharpe_better": false,
+          "calmar_better": false,
+          "stress_pos": false,
+          "calmar": 0.37466585751551174,
+          "pass": false
+        },
+        "H2s_spy_rvbreak": {
+          "dd2020_better": true,
+          "sharpe_better": true,
+          "calmar_better": true,
+          "stress_pos": true,
+          "calmar": 0.40217935957633927,
+          "pass": true
+        },
+        "H2t_spy_rvbreak": {
+          "dd2020_better": true,
+          "sharpe_better": true,
+          "calmar_better": true,
+          "stress_pos": true,
+          "calmar": 0.49578970343037293,
+          "pass": true
+        },
+        "H3s_sector_cross50_vix": {
+          "dd2020_better": false,
+          "sharpe_better": false,
+          "calmar_better": false,
+          "stress_pos": false,
+          "calmar": 0.03918397164678307,
+          "pass": false
+        },
+        "H3t_sector_cross50_vix": {
+          "dd2020_better": true,
+          "sharpe_better": false,
+          "calmar_better": false,
+          "stress_pos": false,
+          "calmar": -0.007377655755834717,
+          "pass": false
+        }
+      },
+      "best_attempt": "H2t_spy_rvbreak"
+    },
+    "stock_shorts_net_positive_20bps_100borrow": {
+      "S05_gapdn_vol3_spy_up": 0.1825030411713351,
+      "H2t_spy_rvbreak": 0.9847804565255558
+    }
+  },
+  "G1_pass": true,
+  "G2": {
+    "vs_confluence_v1": {
+      "cagr": true,
+      "sharpe": true,
+      "calmar": true,
+      "maxdd": true,
+      "dd2020": true,
+      "bull_2019": false,
+      "bull_2021": true,
+      "bull_2023": true
+    },
+    "vs_guarded": {
+      "cagr": true,
+      "sharpe": true,
+      "calmar": true,
+      "maxdd": true,
+      "dd2020": true,
+      "bull_2019": false,
+      "bull_2021": true,
+      "bull_2023": true
+    }
+  },
+  "G2_pass": false,
+  "two_part": {
+    "stock_only": 0.9358032557494744,
+    "hedge_only": 0.8094361655067581,
+    "both": 1.0118667788040427
+  }
+}

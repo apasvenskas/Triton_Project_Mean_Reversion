@@ -1,0 +1,55 @@
+{
+  "written": "2026-11-15 11:36:20 PST",
+  "note": "Fixed before any Step-2 statistic or Step-3 portfolio run. Never edited afterwards.",
+  "windows": {
+    "pre": "2019-01-02 -> 2020-12-31",
+    "design": "2021-01-04 -> 2023-12-29",
+    "holdout": "2024-01-02 -> 2026-10-30 (one shot, after freeze)"
+  },
+  "universe": "85 config.UNIVERSE stocks (2026 survivors: headwind for single-stock shorts) + SPY + 12 sector ETFs",
+  "common_stock_filters": "median 20d dollar volume >= $50M, close >= $10, ATR(14) > 0 (the confluence filters)",
+  "variants": {
+    "S01_gapdn": "gap_atr <= -1.5, red bar, vol_ratio >= 2 (ungated mirrored gap_pead)",
+    "S02_gapdn_spy_up": "S01 and SPY close > SPY SMA(50)",
+    "S03_gapdn_spy_dn": "S01 and SPY close < SPY SMA(50)",
+    "S04_gapdn_stock_dntrend": "S01 and stock close < SMA(50) < SMA(200)",
+    "S05_gapdn_vol3_spy_up": "gap_atr <= -1.5, red bar, vol_ratio >= 3, SPY close > SMA(50)",
+    "S06_breakdown50": "close < prior 50-session low, red bar, close in bottom 30% of range, vol_ratio >= 2, close < SMA(200)",
+    "S07_distribution": ">= 3 high-volume down days (vol >= 1.5x prior 20d median) in last 10, close < prior 20-session low, red bar, close < SMA(50)",
+    "S08_blowoff_raw": "10-session run-up into the prior close >= +15%, today's high = 20-session high, red bar closing in bottom 40% of range, vol_ratio >= 2",
+    "S09_blowoff_resid": "as S08 but the run-up is sector-detrended: residual 10-session log return >= +10%",
+    "S10_failed_gapup": "gap_atr >= +1.0, red bar closing in bottom 25% of range, vol_ratio >= 2",
+    "S11_relweak_sector_up": "5-session sector-detrended residual <= -8%, sector 5-session return >= 0, vol_ratio >= 2, red bar",
+    "S12_relweak_rollover": "5-session residual <= -8%, sector 5-session return < 0, SPY < SMA(50), vol_ratio >= 2, red bar",
+    "H1s_spy_cross50_vix": "SPY fresh close below SMA(50) (prior close >= prior SMA50) and VIX > VIX SMA(10); short SPY; static",
+    "H1t_spy_cross50_vix": "H1 trigger; trailing geometry",
+    "H2s_spy_rvbreak": "SPY 10d realized vol fresh cross above 1.5x 60d realized vol, SPY < SMA(50); short SPY; static",
+    "H2t_spy_rvbreak": "H2 trigger; trailing geometry",
+    "H3s_sector_cross50_vix": "sector ETF fresh close below its SMA(50) and VIX > VIX SMA(10); short that ETF; static",
+    "H3t_sector_cross50_vix": "H3 trigger; trailing geometry"
+  },
+  "geometry": {
+    "stock shorts and *s hedges": "SL 2.0 ATR / TP 3.0 ATR / 20 sessions, stop_first (confluence mirrored)",
+    "*t hedges": "SL 2.0 ATR, trailing 2.0 ATR armed at +1.0 ATR, TP 8.0 ATR, 40 sessions"
+  },
+  "costs": "10 bps RT base; stress 10/20/30 bps RT; short borrow 100 bps/yr base, 300 bps/yr stressed, accrued daily on open short notional (shares x close x rate x calendar days / 365)",
+  "baselines": "k >= 20 random short entries per trade, >= 60 per symbol x period cell, same pool (filters above), same barriers and costs; SEs week-clustered and include baseline sampling noise",
+  "vix_guard_selection": "guard on both long sleeves (vix_max_for_entry) at 35 / 40 / 45: pick max 2019-2023 Sharpe of the guarded long book (ties -> higher threshold)",
+  "G1_stock": [
+    "mean_R > 0 in pre AND design",
+    "matched lift_R > 0 in pre AND design",
+    "sector-hedged excess (short sign) > 0 at h=10 AND h=20 in pre AND design",
+    "pooled 2019-2023 lift t (week-clustered, incl. baseline noise) >= 2.0",
+    "pooled 2019-2023 mean net_R > 0 at 20 bps RT + 100 bps/yr borrow"
+  ],
+  "G1_hedge": "adding the hedge to the guarded long book must reduce the 2020 max drawdown AND raise 2019-2023 Sharpe AND Calmar (after 100 bps borrow); its own pooled mean net_R at 20 bps RT + 100 bps borrow must be > 0",
+  "selection": {
+    "stock": "among stock variants passing every G1_stock test: highest pooled lift t",
+    "hedge": "among hedges passing G1_hedge: highest 2019-2023 Calmar of guarded longs + hedge",
+    "final_book": "guarded longs + selected stock short + selected hedge (whichever exist); if neither exists the reported 'best attempt' = guarded longs + highest-lift-t stock variant (+ hedge with best Calmar effect) - reported, never promoted"
+  },
+  "G2": "final L+S book vs BOTH confluence_v1 AND guarded-longs-only on 2019-2023 (100 bps borrow): strictly higher CAGR, Sharpe, Calmar; strictly smaller MaxDD and 2020 intra-year MaxDD; each bull year 2019/2021/2023 return >= comparator's - 1.0 pp",
+  "G3": "after freeze, once: beat confluence_v1 on holdout AND 2021-2026 AND 2019-2026 Sharpe, Calmar, MaxDD and net P&L at 20 bps RT + 100 bps/yr borrow",
+  "multiple_testing": "Holm-Bonferroni over the 18 single-signal variants (one-sided p of pooled lift t) reported",
+  "script_sha16": "2d7ee4a11878159d"
+}

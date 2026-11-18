@@ -1,0 +1,14 @@
+{
+  "gap_pead": {
+    "design_events": 200,
+    "cache_hits_within_1d": 2
+  },
+  "panic_hammer": {
+    "design_events": 165,
+    "cache_hits_within_1d": 0
+  },
+  "keys": {
+    "GEMINI/LLM": false,
+    "FMP": false
+  }
+}

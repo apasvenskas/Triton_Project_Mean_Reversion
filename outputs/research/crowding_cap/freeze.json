@@ -1,0 +1,254 @@
+{
+  "frozen_at": "2026-11-15 13:01:47 PST",
+  "script_sha16": "330e6bcd4fb00d76",
+  "selected": "SEC_bar1",
+  "selected_spec": {
+    "name": "SEC_bar1",
+    "family": "F2 sector",
+    "max_per_sector": 2,
+    "bar_all": null,
+    "bar_ph": null,
+    "bar_sector": 1,
+    "conc_ph": null
+  },
+  "selected_passed_C1": true,
+  "C1": {
+    "PH_bar_k1": {
+      "own": {
+        "sharpe": true,
+        "calmar": true,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": null,
+      "selectable": false,
+      "pass": false,
+      "nb_avg_sharpe": null,
+      "restrictiveness": 0.9
+    },
+    "PH_bar_k2": {
+      "own": {
+        "sharpe": false,
+        "calmar": true,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": {
+        "PH_bar_k1": true,
+        "PH_bar_k3": true
+      },
+      "selectable": true,
+      "pass": false,
+      "nb_avg_sharpe": 0.5984581489217758,
+      "restrictiveness": 0.8
+    },
+    "PH_bar_k3": {
+      "own": {
+        "sharpe": true,
+        "calmar": true,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": {
+        "PH_bar_k2": false,
+        "PH_bar_k4": true
+      },
+      "selectable": true,
+      "pass": false,
+      "nb_avg_sharpe": 0.6063997500350737,
+      "restrictiveness": 0.7
+    },
+    "PH_bar_k4": {
+      "own": {
+        "sharpe": true,
+        "calmar": true,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": null,
+      "selectable": false,
+      "pass": false,
+      "nb_avg_sharpe": null,
+      "restrictiveness": 0.6
+    },
+    "ALL_bar_k1": {
+      "own": {
+        "sharpe": true,
+        "calmar": true,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": null,
+      "selectable": false,
+      "pass": false,
+      "nb_avg_sharpe": null,
+      "restrictiveness": 0.9
+    },
+    "ALL_bar_k2": {
+      "own": {
+        "sharpe": false,
+        "calmar": false,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": {
+        "ALL_bar_k1": true,
+        "ALL_bar_k3": false
+      },
+      "selectable": true,
+      "pass": false,
+      "nb_avg_sharpe": 0.5371550992880673,
+      "restrictiveness": 0.8
+    },
+    "ALL_bar_k3": {
+      "own": {
+        "sharpe": false,
+        "calmar": false,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": {
+        "ALL_bar_k2": false,
+        "ALL_bar_k4": false
+      },
+      "selectable": true,
+      "pass": false,
+      "nb_avg_sharpe": 0.5261555927265132,
+      "restrictiveness": 0.7
+    },
+    "ALL_bar_k4": {
+      "own": {
+        "sharpe": false,
+        "calmar": false,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": null,
+      "selectable": false,
+      "pass": false,
+      "nb_avg_sharpe": null,
+      "restrictiveness": 0.6
+    },
+    "SEC_max1": {
+      "own": {
+        "sharpe": true,
+        "calmar": true,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": {
+        "SEC_bar1": true
+      },
+      "selectable": true,
+      "pass": true,
+      "nb_avg_sharpe": 0.7378099107959454,
+      "restrictiveness": 0.5
+    },
+    "SEC_bar1": {
+      "own": {
+        "sharpe": true,
+        "calmar": true,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": {
+        "SEC_max1": true
+      },
+      "selectable": true,
+      "pass": true,
+      "nb_avg_sharpe": 0.7378099107959454,
+      "restrictiveness": 0.5
+    },
+    "PH_conc4": {
+      "own": {
+        "sharpe": true,
+        "calmar": true,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": null,
+      "selectable": false,
+      "pass": false,
+      "nb_avg_sharpe": null,
+      "restrictiveness": 0.6
+    },
+    "PH_conc5": {
+      "own": {
+        "sharpe": true,
+        "calmar": true,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": {
+        "PH_conc4": true,
+        "PH_conc6": true
+      },
+      "selectable": true,
+      "pass": true,
+      "nb_avg_sharpe": 0.6416860886300991,
+      "restrictiveness": 0.5
+    },
+    "PH_conc6": {
+      "own": {
+        "sharpe": true,
+        "calmar": true,
+        "maxdd_pct": true,
+        "maxdd_usd": true,
+        "dd2020": true
+      },
+      "plateau": null,
+      "selectable": false,
+      "pass": false,
+      "nb_avg_sharpe": null,
+      "restrictiveness": 0.4
+    }
+  },
+  "C1_pass": true,
+  "C2": {
+    "mean_R": true,
+    "profit_factor": true,
+    "lift_R": true,
+    "idle_none_sharpe": true,
+    "idle_none_calmar": true,
+    "stress_20bps": true,
+    "stress_30bps": true
+  },
+  "C2_pass": true,
+  "portfolio": {
+    "max_concurrent_positions": 10,
+    "max_per_sector": 2,
+    "sector_col": "cap_group",
+    "priority_col": "signal_strength",
+    "priority_ascending": false
+  },
+  "sim": {
+    "initial_capital": 100000.0,
+    "sizing": "risk",
+    "risk_pct": 0.01,
+    "n_slots": 8,
+    "use_size_mult": true,
+    "max_gross_leverage": 2.0,
+    "idle": "tbill",
+    "tbill_apy": null,
+    "margin_spread": 0.015,
+    "spy_core_frac": 1.0,
+    "spy_cost_bps_per_side": 1.0,
+    "compounding": true
+  },
+  "costs": {
+    "cost_bps_per_side": 5.0,
+    "exit_cost_on_fill": false
+  }
+}

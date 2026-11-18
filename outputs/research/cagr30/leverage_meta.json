@@ -1,0 +1,9 @@
+{
+  "design_stable_pick": {
+    "sl": 1.25,
+    "tp": 2.0,
+    "v": 15,
+    "min_year_sharpe": 0.410632307046471
+  },
+  "seconds": 80.0
+}

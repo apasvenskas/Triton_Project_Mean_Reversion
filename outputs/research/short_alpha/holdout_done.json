@@ -1,0 +1,27 @@
+{
+  "started": "2026-11-15 11:42:46 PST",
+  "freeze_sha16": "2d7ee4a11878159d",
+  "script_sha16": "2d7ee4a11878159d",
+  "finished": "2026-11-15 11:43:34 PST",
+  "G3": {
+    "holdout": {
+      "sharpe": false,
+      "calmar": false,
+      "maxdd": true,
+      "pnl_20bps_borrow100": false
+    },
+    "2021-2026": {
+      "sharpe": false,
+      "calmar": false,
+      "maxdd": false,
+      "pnl_20bps_borrow100": false
+    },
+    "2019-2026": {
+      "sharpe": true,
+      "calmar": true,
+      "maxdd": true,
+      "pnl_20bps_borrow100": false
+    }
+  },
+  "G3_pass": false
+}

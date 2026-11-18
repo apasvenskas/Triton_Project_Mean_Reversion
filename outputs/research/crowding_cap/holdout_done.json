@@ -1,0 +1,22 @@
+{
+  "started": "2026-11-15 13:03:46 PST",
+  "freeze_sha16": "330e6bcd4fb00d76",
+  "script_sha16": "330e6bcd4fb00d76",
+  "finished": "2026-11-15 13:04:14 PST",
+  "C3": {
+    "full_sharpe": true,
+    "full_calmar": true,
+    "full_maxdd": true,
+    "full_cagr_within_tol": true,
+    "hold_pnl_within_tol": false,
+    "y2020": true,
+    "y2019": true,
+    "y2021": true,
+    "y2022": false,
+    "y2023": true,
+    "y2024": true,
+    "y2025": false,
+    "y2026": true
+  },
+  "C3_pass": false
+}
