@@ -1,0 +1,207 @@
+{
+  "started": "2026-11-21 14:19:49 PST",
+  "finished": "2026-11-21 14:20:44 PST",
+  "script_sha16": "3e490ee067828fbd",
+  "G3": {
+    "2024-2026": {
+      "base": {
+        "sharpe": false,
+        "sortino": false,
+        "calmar": true,
+        "pnl": false,
+        "maxdd": true,
+        "maxdd_usd": true
+      },
+      "stress_20_100": {
+        "sharpe": false,
+        "sortino": false,
+        "calmar": true,
+        "pnl": false,
+        "maxdd": true,
+        "maxdd_usd": true
+      },
+      "pos_30_300": true
+    },
+    "2021-2026": {
+      "base": {
+        "sharpe": true,
+        "sortino": false,
+        "calmar": false,
+        "pnl": false,
+        "maxdd": false,
+        "maxdd_usd": true
+      },
+      "stress_20_100": {
+        "sharpe": true,
+        "sortino": false,
+        "calmar": false,
+        "pnl": false,
+        "maxdd": false,
+        "maxdd_usd": true
+      },
+      "pos_30_300": true
+    },
+    "2019-2026": {
+      "base": {
+        "sharpe": true,
+        "sortino": true,
+        "calmar": true,
+        "pnl": false,
+        "maxdd": true,
+        "maxdd_usd": true
+      },
+      "stress_20_100": {
+        "sharpe": true,
+        "sortino": true,
+        "calmar": true,
+        "pnl": false,
+        "maxdd": true,
+        "maxdd_usd": true
+      },
+      "pos_30_300": true
+    },
+    "bull_years": {
+      "2024": false,
+      "2025": false,
+      "2026": true
+    },
+    "pass": false
+  },
+  "diagnostics": {
+    "ph_pair": [
+      {
+        "window": "2024-2026",
+        "n": 20,
+        "unhedged_mean_R": 0.6170731564120114,
+        "unhedged_sd_R": 0.963142987630237,
+        "unhedged_p05_R": -1.0260467174234362,
+        "pair_mean_R": -0.2323174936767251,
+        "pair_mean_R_t": -15.551468513019524,
+        "pair_sd_R": 0.7079931230095624,
+        "pair_p05_R": -1.4781697637252822,
+        "pair_mean_R_stress": -0.25654537869383137,
+        "pair_win_pct": 45.0,
+        "avg_hedge_ratio": 1.1528576042744705,
+        "n_lift": 20,
+        "base_R": -0.03061598438034795,
+        "lift_R": -0.20170150929637715,
+        "lift_se": 0.043695500018450614,
+        "lift_t": -4.616070515526949,
+        "exsec_5": -0.48885690955535693,
+        "exsec_5_t": -1.0883691535103832,
+        "exsec_10": 1.5106211642159066,
+        "exsec_10_t": 7.6235536656044465,
+        "exsec_20": -0.26522246267475236,
+        "exsec_20_t": -0.13078215783833627
+      }
+    ],
+    "beta_overlay": {
+      "hedged_days": 266,
+      "episodes": 20,
+      "overlay_pnl": -13915.40447109676,
+      "overlay_cost": 424.36672350736734,
+      "overlay_borrow": 167.62518269233672,
+      "mean_h_all_days": 0.0933958833861107,
+      "mean_hedge_notional_frac": 0.04558478747652189,
+      "spy_fwd_by_h": [
+        {
+          "bucket": "h=0",
+          "days": 1051,
+          "spy_fwd_5d_pct": 0.2677979848646801,
+          "spy_fwd_10d_pct": 0.5259689347746755,
+          "spy_fwd_20d_pct": 1.1103761646447667
+        },
+        {
+          "bucket": "0<h<0.25",
+          "days": 644,
+          "spy_fwd_5d_pct": 0.3202594240264011,
+          "spy_fwd_10d_pct": 0.5791981474051895,
+          "spy_fwd_20d_pct": 0.8102805206914627
+        },
+        {
+          "bucket": "0.25-0.5",
+          "days": 125,
+          "spy_fwd_5d_pct": 0.4691488460147948,
+          "spy_fwd_10d_pct": 0.6656322968272799,
+          "spy_fwd_20d_pct": 1.6185327822518494
+        },
+        {
+          "bucket": ">=0.5",
+          "days": 192,
+          "spy_fwd_5d_pct": 0.5060122087514669,
+          "spy_fwd_10d_pct": 1.4030609032609864,
+          "spy_fwd_20d_pct": 3.6733896778194532
+        }
+      ]
+    },
+    "etf_fade": [
+      {
+        "window": "2024-2026",
+        "n": 65,
+        "win_pct": 33.84615384615385,
+        "mean_R": -0.2253703555973628,
+        "mean_R_t": -1.7914680298691124,
+        "mean_R_stress": -0.27134688261173356,
+        "avg_hold_days": 5.015384615384615,
+        "exit_mix": "{\"vertical\": 39, \"sl\": 19, \"tp\": 7}",
+        "n_lift": 65,
+        "base_R": -0.1275728365449987,
+        "lift_R": -0.09779751905236404,
+        "lift_se": 0.1257155729328799,
+        "lift_t": -0.7779268452650537,
+        "exspy_5": 0.24666550728706954,
+        "exspy_5_t": 0.9952040671121622,
+        "raw_5": -0.6582002755547325,
+        "raw_5_t": -1.4963710113768014,
+        "exspy_10": 0.7839714769421243,
+        "exspy_10_t": 1.534775430389254,
+        "raw_10": -0.7044904022334012,
+        "raw_10_t": -0.8608138275883678,
+        "exspy_20": 1.4147080804156786,
+        "exspy_20_t": 2.7110155594602627,
+        "raw_20": -2.050763171031846,
+        "raw_20_t": -2.145102809617723,
+        "beta_spy_10": 0.8389308741103425,
+        "n_sector_etf": 61
+      }
+    ],
+    "sector_mom": {
+      "2019-20": {
+        "months": 24,
+        "mean_spread_pct": 0.2569025849190882,
+        "t": 0.27986156293943437,
+        "hit_pct": 54.166666666666664,
+        "random_mean_pct": 0.04047825503204064,
+        "lift_pct": 0.21642432988704746,
+        "lift_t": 0.23423047516198306
+      },
+      "2021-23": {
+        "months": 36,
+        "mean_spread_pct": 0.028660108572288574,
+        "t": 0.03068603354084834,
+        "hit_pct": 55.55555555555556,
+        "random_mean_pct": 0.04751840271416047,
+        "lift_pct": -0.01885829414187177,
+        "lift_t": -0.02040415113995649
+      },
+      "2019-2023": {
+        "months": 60,
+        "mean_spread_pct": 0.11995709911100846,
+        "t": 0.18041318936921943,
+        "hit_pct": 55.00000000000001,
+        "random_mean_pct": 0.04470234364131253,
+        "lift_pct": 0.07525475546969594,
+        "lift_t": 0.11378832340717059
+      },
+      "2024-2026": {
+        "months": 32,
+        "mean_spread_pct": -0.17736575264641097,
+        "t": -0.17660444454249397,
+        "hit_pct": 43.75,
+        "random_mean_pct": 0.02141180348851078,
+        "lift_pct": -0.19877755613492176,
+        "lift_t": -0.19920668498261648
+      }
+    }
+  }
+}

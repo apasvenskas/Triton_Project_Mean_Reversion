@@ -1,0 +1,2 @@
+{"where": "the device (Python 3.10.12, pandas 2.3.3, numpy 2.2.6; run as `-m 'not slow'` 182 passed in 11.6 s + the 6 slow cache tests in three calls, 37.5 + 17.5 + 15.3 s; the same suite also ran in one invocation on a byte-identical cloud copy: 188 passed in 348 s)",
+ "passed": 188, "failed": 0, "skipped": 0, "seconds": 81.9}

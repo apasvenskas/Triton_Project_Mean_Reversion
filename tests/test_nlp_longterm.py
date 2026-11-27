@@ -86,8 +86,8 @@ def test_v1_configuration_is_untouched():
 def test_v1_cache_keys_still_hit_with_zero_api_calls():
     """Rebuild every v1 cache key from the cached news exactly as annotate_events does: all must be cached."""
     from features.text_scrubber import scrub_text
-    news = pd.read_parquet(config.NEWS_CACHE_FILE)
-    cached = set(pd.read_parquet(config.CATALYST_CACHE_FILE)["cache_key"])
+    news = pd.read_parquet(config.read_cache_path(config.NEWS_CACHE_FILE.name))
+    cached = set(pd.read_parquet(config.read_cache_path(config.CATALYST_CACHE_FILE.name))["cache_key"])
     with_news = news[news["has_news"] == 1]
     assert len(with_news) > 100
     hits = 0

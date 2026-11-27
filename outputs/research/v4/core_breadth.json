@@ -1,0 +1,12 @@
+{
+  "sessions": 1969,
+  "r2_on": 116,
+  "r2macro_on": 130,
+  "v1_on": 56,
+  "both_r2_r2macro": 116,
+  "r2macro_on_breadth_veto": 14,
+  "r2_on_not_macro": 0,
+  "r2_and_v1": 51,
+  "breadth_median_when_macro_on": 0.25882352941176473,
+  "veto_share_of_macro_on": 0.1076923076923077
+}

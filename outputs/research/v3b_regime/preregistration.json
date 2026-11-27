@@ -1,0 +1,419 @@
+{
+  "title": "Project Trident v3b - pre-sample-calibrated market-regime mechanisms (post-v3 follow-up), pre-registration",
+  "bias_disclosure": "2019-2023 and 2024-2026 were already observed across v1, v2 and v3 (including v2 R2 / R3, v3 M4a and the L1 + R2 ablation). v3b is therefore a post-v3 follow-up on previously viewed equity windows: 2019-2023 is a re-test and 2024-2026 a confirmation, not a clean holdout. To limit hindsight: (1) every candidate is macro-only (SPY OHLC + VIX + VIX3M) so it is measurable on 2007-2018; (2) all thresholds are inherited unchanged from v2 / v3, are first-principles boundaries, or are picked by CAL_RULE on <= 2018-12-31 data in the macro_cal section; (3) the researcher explored only pre-2019 macro data before writing this file (record: research/v3b_explore_pre2019.py, outputs/research/v3b_regime/explore_pre2019/). Pre-2019 exploration found that every short overlay tried lost money on its own over 2007-2018 and that SPY forward returns were HIGHER, not lower, in stress states; that finding is recorded here before any 2019+ v3b statistic is computed.",
+  "data": "Long book: offline cache (85 surviving large caps + SPY + 12 ETFs, 1D 2018-10 -> 2026-10). Macro: version_3/data/cache/macro_regime.parquet (SPY spliced from yfinance before 2018-10-29, VIX, VIX3M).",
+  "conventions": "Signal decided at the close of t, overlay traded at the open of t+1 (equity_short: target short = weight x signal x equity, band 1%); throttle reads the signal at the close of the entry's signal session. Walk-forward models refit on expanding windows (causal) through 2019+; their hyper-parameters are frozen by this file + macro_cal.",
+  "baselines": {
+    "L0": {
+      "long": {
+        "portfolio": "L0"
+      },
+      "sleeves": [],
+      "sim": {}
+    },
+    "R2_active_bear_overlay": {
+      "long": {
+        "portfolio": "L0"
+      },
+      "sleeves": [
+        {
+          "kind": "regime_overlay",
+          "mode": "equity_short",
+          "active_regimes": [
+            "BEAR_ACTIVE"
+          ],
+          "use_sub_regime": true,
+          "weight": 0.5,
+          "max_frac_equity": 0.5,
+          "band": 0.01,
+          "regime": {
+            "trend_sma": 50,
+            "slope_lookback": 10,
+            "chop_period": 14,
+            "chop_threshold": 55.0,
+            "breadth_sma": 50,
+            "bull_breadth_min": 0.5,
+            "bear_breadth_max": 0.45,
+            "vix_sma": 10,
+            "vix_bear_min": 18.0,
+            "min_persist": 1
+          }
+        }
+      ],
+      "sim": {}
+    },
+    "R3_active_bear_beta_hedge": {
+      "long": {
+        "portfolio": "L0"
+      },
+      "sleeves": [
+        {
+          "kind": "regime_overlay",
+          "mode": "beta_hedge",
+          "active_regimes": [
+            "BEAR_ACTIVE"
+          ],
+          "use_sub_regime": true,
+          "weight": 1.0,
+          "max_frac_equity": 1.0,
+          "band": 0.01,
+          "regime": {
+            "trend_sma": 50,
+            "slope_lookback": 10,
+            "chop_period": 14,
+            "chop_threshold": 55.0,
+            "breadth_sma": 50,
+            "bull_breadth_min": 0.5,
+            "bear_breadth_max": 0.45,
+            "vix_sma": 10,
+            "vix_bear_min": 18.0,
+            "min_persist": 1
+          }
+        }
+      ],
+      "sim": {}
+    },
+    "L1+R2": {
+      "long": {
+        "portfolio": "L1"
+      },
+      "sleeves": [
+        {
+          "kind": "regime_overlay",
+          "mode": "equity_short",
+          "active_regimes": [
+            "BEAR_ACTIVE"
+          ],
+          "use_sub_regime": true,
+          "weight": 0.5,
+          "max_frac_equity": 0.5,
+          "band": 0.01,
+          "regime": {
+            "trend_sma": 50,
+            "slope_lookback": 10,
+            "chop_period": 14,
+            "chop_threshold": 55.0,
+            "breadth_sma": 50,
+            "bull_breadth_min": 0.5,
+            "bear_breadth_max": 0.45,
+            "vix_sma": 10,
+            "vix_bear_min": 18.0,
+            "min_persist": 1
+          }
+        }
+      ],
+      "sim": {}
+    },
+    "v3_M4a_cjm3_eq50": {
+      "long": {
+        "portfolio": "L0"
+      },
+      "sleeves": [
+        {
+          "kind": "stat_regime_overlay",
+          "eval_start": "2018-10-29",
+          "min_train_days": 252,
+          "refit_every": 21,
+          "z_clip": 5.0,
+          "n_init": 3,
+          "seed": 42,
+          "band": 0.01,
+          "model_kind": "cjm",
+          "n_states": 3,
+          "lam": 15.0,
+          "grid_step": 0.2,
+          "mode": "equity_short",
+          "weight": 0.5,
+          "max_frac_equity": 0.5,
+          "use_prob": true
+        }
+      ],
+      "sim": {}
+    }
+  },
+  "candidates": {
+    "V1_tsgate_eq50": {
+      "hypothesis": "H-VIXCurve (hard)",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "v3b": {
+          "signal": {
+            "family": "ts_gate",
+            "curve_min": 0.0,
+            "soft_width": 0.0,
+            "trend_sma": 50,
+            "slope_lookback": 10,
+            "require_trend": true,
+            "impulse": "sma10"
+          },
+          "use_vix3m": true,
+          "overlay": {
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01
+          },
+          "throttle": null
+        },
+        "sim": {}
+      },
+      "rationale": "R2's BEAR_ACTIVE idea with survivor-universe breadth replaced by CBOE term-structure backwardation (VIX >= VIX3M: near-term fear above 3-month), so the whole rule is testable on 2007-2018. Trend (SMA50 + 10d slope) and the fast VIX > SMA10 exit are inherited unchanged from R2; 0 is the natural backwardation boundary. No fitted parameter."
+    },
+    "V2_tssoft_eq50": {
+      "hypothesis": "H-VIXCurve (soft sizing)",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "v3b": {
+          "signal": {
+            "family": "ts_gate",
+            "curve_min": 0.0,
+            "soft_width": 0.05,
+            "trend_sma": 50,
+            "slope_lookback": 10,
+            "require_trend": true,
+            "impulse": "sma10"
+          },
+          "use_vix3m": true,
+          "overlay": {
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01
+          },
+          "throttle": null
+        },
+        "sim": {}
+      },
+      "rationale": "Same gate, but size ramps linearly with backwardation depth over log(VIX/VIX3M) in [-0.05, +0.05] (about +-5% around flat) instead of a step, to shrink marginal triggers."
+    },
+    "A1_ajm_vel_eq50": {
+      "hypothesis": "H-Asym",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "v3b": {
+          "signal": {
+            "family": "asym_jm",
+            "lam_enter": "CAL",
+            "lam_exit": "CAL",
+            "feature_cols": [
+              "vix_impulse_10d",
+              "d5_vix_curve",
+              "ret_5d",
+              "har_spread_w_m"
+            ],
+            "refit_every": 21,
+            "min_train_days": 756,
+            "eval_start": "2010-01-04"
+          },
+          "use_vix3m": true,
+          "overlay": {
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01
+          },
+          "throttle": null
+        },
+        "sim": {}
+      },
+      "rationale": "2-state jump model on velocity-only features (VIX impulse, 5d change of the VIX curve, 5d return, HAR weekly/monthly RV spread; no slow level memory) with lam_enter >= lam_exit: evidence must accumulate to enter BEAR, release is cheap. lam pair picked on 2010-2018 walk-forward by the calibration rule."
+    },
+    "S1_logit_eq50": {
+      "hypothesis": "H-Return-Aligned",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "v3b": {
+          "signal": {
+            "family": "logit",
+            "horizon": 10,
+            "dd_thr": 0.05,
+            "C": 0.1,
+            "thr_mult": "CAL",
+            "refit_every": 63,
+            "min_train_days": 756,
+            "eval_start": "2010-01-04",
+            "feature_cols": [
+              "ret_5d",
+              "ret_21d",
+              "dd_vol_21d",
+              "har_spread_w_m",
+              "vrp_22d",
+              "v3b_curve",
+              "vix_impulse_10d",
+              "d5_vix_curve"
+            ]
+          },
+          "use_vix3m": true,
+          "overlay": {
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01
+          },
+          "throttle": null
+        },
+        "sim": {}
+      },
+      "rationale": "Supervised, return-aligned: L2 logistic P(SPY falls >= 5% within 10 sessions after the next open), expanding refits every 63 sessions with an 11-session embargo; hedge ON when p exceeds thr_mult x the training crash base rate. thr_mult picked on 2010-2018 walk-forward by the calibration rule."
+    },
+    "G1_cjmgate_eq50": {
+      "hypothesis": "H-VIXCurve (CJM x impulse)",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "v3b": {
+          "signal": {
+            "family": "cjm_gate",
+            "n_states": 3,
+            "lam": 15.0,
+            "grid_step": 0.2,
+            "refit_every": 21,
+            "min_train_days": 756,
+            "eval_start": "2010-01-04",
+            "gate": "ema10"
+          },
+          "use_vix3m": true,
+          "overlay": {
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01
+          },
+          "throttle": null
+        },
+        "sim": {}
+      },
+      "rationale": "v3's continuous jump model (K=3, lam=15, unchanged) multiplied by I(VIX > EMA10): the statistical state can only hedge while short-horizon fear is still rising, which removes the post-trough holding that sank v3 M4a."
+    },
+    "T1_tsgate_throttle": {
+      "hypothesis": "H-Two-Sided (long-side sizing, no short)",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "v3b": {
+          "signal": {
+            "family": "ts_gate",
+            "curve_min": 0.0,
+            "soft_width": 0.0,
+            "trend_sma": 50,
+            "slope_lookback": 10,
+            "require_trend": true,
+            "impulse": "sma10"
+          },
+          "use_vix3m": true,
+          "overlay": null,
+          "throttle": {
+            "sleeves": [
+              "gap_pead"
+            ],
+            "mult": 0.0
+          }
+        },
+        "sim": {}
+      },
+      "rationale": "Use the V1 gate for sizing instead of shorting: new gap_pead (earnings-gap continuation) entries signalled on gate days are skipped; panic_hammer is never throttled (v2 found it earns in BEAR states - disclosed as prior knowledge). Untestable on 2007-2018 (no stock events): economically pre-registered only."
+    }
+  },
+  "calibration_grids": {
+    "A1_ajm_vel_eq50": [
+      {
+        "lam_enter": 2.0,
+        "lam_exit": 0.0
+      },
+      {
+        "lam_enter": 2.0,
+        "lam_exit": 0.5
+      },
+      {
+        "lam_enter": 4.0,
+        "lam_exit": 0.0
+      },
+      {
+        "lam_enter": 4.0,
+        "lam_exit": 1.0
+      },
+      {
+        "lam_enter": 8.0,
+        "lam_exit": 0.0
+      },
+      {
+        "lam_enter": 8.0,
+        "lam_exit": 2.0
+      },
+      {
+        "lam_enter": 16.0,
+        "lam_exit": 0.0
+      },
+      {
+        "lam_enter": 16.0,
+        "lam_exit": 4.0
+      }
+    ],
+    "S1_logit_eq50": [
+      {
+        "thr_mult": 1.25
+      },
+      {
+        "thr_mult": 1.5
+      },
+      {
+        "thr_mult": 2.0
+      },
+      {
+        "thr_mult": 2.5
+      }
+    ]
+  },
+  "calibration_rule": "On the walk-forward out-of-sample span 2010-01-04 -> 2018-12-31, proxy book = 0.5 x SPY (open-to-open) + overlay (5 bps / side, 100 bps borrow). Keep grid points with ON share in [2%, 25%] and >= 5 episodes; pick the largest proxy Sharpe gain (with - without overlay); ties -> fewer switches / yr. If no point qualifies, pick the largest proxy Sharpe gain overall.",
+  "neighbours": "neighbour_specs(): 6 per candidate, relative to the calibrated centre (thresholds +-0.05 log-pts, trend window +-25%, weight -25% / +25%, lambda x0.5 / x2, thr_mult x0.8 / x1.25, C x0.25 / x4, refit 21 <-> 63, feature ablations, throttle 0.5)",
+  "G0_macro_screen (2007-2018 only; T1: S2 only)": [
+    "S1: h-weighted mean SPY forward return over 5 AND 10 sessions (open of the acted session -> open +h) < 0",
+    "S2: switches / yr < the R2-macro reference (R2 without breadth) on the same span",
+    "S3: proxy book 0.5 x SPY + overlay: Sharpe AND Calmar >= the proxy without the overlay",
+    "spans: rule signals 2007-01-03 -> 2018-12-31; walk-forward signals 2010-01-04 -> 2018-12-31"
+  ],
+  "G1_discovery (2019-2023, bars truncated at 2023-12-29)": [
+    "vs L0 at base (10 bps RT / 100 bps borrow) AND stress (20 / 100): strictly higher Sharpe, Sortino, Calmar, P&L; smaller MaxDD % and $",
+    "replication: in 2019-20 AND in 2021-23 separately, higher Sharpe, Calmar, P&L and smaller MaxDD % than L0",
+    "plateau: >= ceil(0.75 x 6) = 5 neighbours beat L0 on 2019-2023 Sharpe AND Calmar",
+    "constant-ratio timing null (same mode, constant h = mean h on 2019-2023; T1: uniform gap_pead scale with the same throttled share): beaten on Sharpe AND Calmar",
+    "shuffled-regime null: 500 circular shifts (21 .. n-21 sessions) of the close signal inside 2019-2023; one-sided p = (1 + #null Sharpe >= actual) / (1 + 500) <= 0.1",
+    "beat v2 R2 on 2019-2023: Sharpe AND Calmar strictly higher, MaxDD % no more than 1.0 pp deeper than R2's",
+    "bull years 2019 / 2021 / 2023: return >= L0's - 1.0 pp",
+    "activity: >= 3 episodes and >= 10 active sessions on 2019-2023 (T1: >= 3 throttled trades)"
+  ],
+  "G2_holdout (one shot, 2024-01-02 -> 2026-10-30)": [
+    "frozen book vs L0 on 2024-2026 AND 2019-2026 at base AND stress (20 / 100): higher Sharpe, Sortino, Calmar, P&L, smaller MaxDD % and $",
+    "vs v2 R2 on 2024-2026 AND 2019-2026: Sharpe AND Calmar higher, MaxDD % no more than 1.0 pp deeper",
+    "bull years 2024 / 2025 / 2026: return >= L0's - 1.0 pp",
+    "net P&L > 0 at 30 bps RT + 300 bps borrow in every window"
+  ],
+  "informational (not gates)": [
+    "offline fallback: candidate rerun with use_vix3m=False (curve = log(VIX / SMA63 VIX)); flag edge_depends_on_vix3m if the primary beats L0 on 2019-2023 Sharpe AND Calmar and the fallback does not",
+    "L1 ablation: candidate on the L1 (SEC_bar1) long book; reported only - the frozen book stays on L0, because L1 was rejected by v2's own year rule and adopting it after seeing v3's L1 + R2 numbers would be hindsight",
+    "all candidates are re-run on 2024-2026 after the freeze as diagnostics; only the frozen book decides promotion"
+  ],
+  "disclosures": [
+    "Before this file was written, a plumbing smoke test ran every spec on 2019-01-02 -> 2019-02-28 and printed no performance number; it did reveal one structural count: T1's V1 gate removes 1 of the 258 L0 trades on 2019-2023 (T1 is therefore likely to fail its activity gate). T1 is kept exactly as designed - redesigning it on that 2019+ count would be hindsight.",
+    "Causality smoke test (pre-2019 only): every family's signal is identical on data truncated at 2015-06-30 and 2017-06-30 (max abs diff 0.0); crash labels stop 11 sessions before the truncation date."
+  ],
+  "selection": "Eligible = G0 AND G1 pass. Freeze the eligible candidate with the highest 2019-2023 Calmar. If none is eligible, freeze the highest 2019-2023 Sharpe candidate as best_attempt_not_promoted (holdout still runs once). V3B_PROMOTED = True only if the frozen book is eligible AND passes G2.",
+  "written": "2026-11-21 21:24:19 PST",
+  "code_sha16": {
+    "lab": "28e4981ec8dd8658",
+    "regime_v3b": "77bee110e0a06e13",
+    "v3b_book": "91fb2dcb605f3fca",
+    "macro_cache": "03a4a43dc01db452"
+  },
+  "note": "Written before macro_cal, discovery and holdout; never edited afterwards."
+}

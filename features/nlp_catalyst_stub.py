@@ -162,6 +162,7 @@ class CatalystScorer:
             self.news_loader = NewsLoader(
                 api_key=config.ALPACA_API_KEY, secret_key=config.ALPACA_SECRET_KEY,
                 fmp_key=config.FMP_API_KEY, cache_path=config.NEWS_CACHE_FILE_LONGTERM, offline=offline,
+                read_fallback=config.SHARED_CACHE_DIR / Path(config.NEWS_CACHE_FILE_LONGTERM).name,
                 lookback_hours=24 * config.NEWS_LOOKBACK_DAYS_LONGTERM, max_articles=config.MAX_NEWS_ARTICLES_LONGTERM,
                 priority_keywords=FUNDAMENTAL_NEWS_KEYWORDS, max_pages=6,
             )
@@ -169,12 +170,14 @@ class CatalystScorer:
             self.news_loader = NewsLoader(
                 api_key=config.ALPACA_API_KEY, secret_key=config.ALPACA_SECRET_KEY,
                 fmp_key=config.FMP_API_KEY, cache_path=config.NEWS_CACHE_FILE, offline=offline,
+                read_fallback=config.SHARED_CACHE_DIR / Path(config.NEWS_CACHE_FILE).name,
                 lookback_hours=config.NEWS_LOOKBACK_HOURS, max_articles=config.MAX_NEWS_ARTICLES,
             )
         self.news_cache_file = Path(self.news_loader.cache_path)
         self.fundamentals = fundamentals_loader
         if self.fundamentals is None and self.longterm and use_llm:
-            self.fundamentals = FundamentalsLoader(config.FMP_API_KEY, config.FUNDAMENTALS_CACHE_FILE, offline=offline)
+            self.fundamentals = FundamentalsLoader(config.FMP_API_KEY, config.FUNDAMENTALS_CACHE_FILE, offline=offline,
+                                                   read_fallback=config.SHARED_CACHE_DIR / "fmp_fundamentals.parquet")
         self.etf_symbols = set(etf_symbols) if etf_symbols is not None else (
             set(getattr(config, "SLEEVE2_ETF_UNIVERSE", ())) | set(getattr(config, "SLEEVE2_OPTIONAL_ETFS", ())))
         self._scores_cache: pd.DataFrame = self._load_cache()
@@ -186,10 +189,14 @@ class CatalystScorer:
 
     def _load_cache(self) -> pd.DataFrame:
         """Load LLM scores cache from Parquet."""
-        if self.cache_path.is_file():
+        src = self.cache_path
+        shared = Path(getattr(config, "SHARED_CACHE_DIR", self.cache_path.parent)) / self.cache_path.name
+        if not src.is_file() and shared.is_file():
+            src = shared                     # v2: read the shared v1 cache; writes still go to self.cache_path only
+        if src.is_file():
             try:
-                df = pd.read_parquet(self.cache_path)
-                logger.info("loaded %d cached Gemini catalyst scores from %s", len(df), self.cache_path)
+                df = pd.read_parquet(src)
+                logger.info("loaded %d cached Gemini catalyst scores from %s", len(df), src)
                 return df
             except Exception as e:
                 logger.warning("failed to read Gemini catalyst cache (%s); starting fresh", e)

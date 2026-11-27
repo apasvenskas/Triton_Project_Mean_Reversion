@@ -1,0 +1,26 @@
+{
+  "L1+R2": {
+    "n": 1000,
+    "actual_sharpe": 1.114522,
+    "p_value": 0.010989,
+    "null_mean": 0.893606,
+    "null_p50": 0.884858,
+    "null_p90": 0.973239,
+    "null_p95": 1.002236,
+    "actual_overlay_pnl": 9628.765058,
+    "null_overlay_mean": -8207.684289,
+    "p_overlay": 0.018981
+  },
+  "L1+V1": {
+    "n": 1000,
+    "actual_sharpe": 1.064511,
+    "p_value": 0.001998,
+    "null_mean": 0.918654,
+    "null_p50": 0.915462,
+    "null_p90": 0.973337,
+    "null_p95": 0.996695,
+    "actual_overlay_pnl": 5687.838321,
+    "null_overlay_mean": -4484.120731,
+    "p_overlay": 0.040959
+  }
+}

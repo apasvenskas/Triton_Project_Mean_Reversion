@@ -38,6 +38,16 @@ non-overlapping subset a single-position-per-symbol trader could actually have h
 
 `BarrierPosition.update()` is the same per-bar exit logic the backtest uses, packaged for a live
 or QuantConnect OnData loop.
+
+Version 2 additions (all default OFF, so every v1 geometry labels byte-identically):
+    gap_exit_atr      squeeze / gap circuit breaker: a bar that OPENS at least this many ATR beyond the previous
+                      bar's close AGAINST the position (a gap up for a short) closes it at that open ("gap")
+    time_stop_bars    time stop: at the close of the N-th bar (entry bar = 1), a position whose open profit is
+    time_stop_min_R   below time_stop_min_R (in initial-risk units) is closed at that close ("time")
+    Both run through the shared _ExitBook state machine, so backtest and BarrierPosition.update() cannot drift.
+    PairedPosition    a primary BarrierPosition plus a notional hedge leg (e.g. long stock / short sector ETF):
+                      the hedge opens at the primary's entry open and is covered market-on-close on the session the
+                      primary exits. build_pair_hedges() is its vectorised backtest twin.
 """
 from __future__ import annotations
 
@@ -82,6 +92,11 @@ class BarrierParams:
                                             # ladder (entry after the 1st, then the previous milestone price)
     trail_arm_atr: Optional[float] = None   # armed trailing stop: the ratchet starts only once the best price of
                                             # the completed bars is >= this many ATR in favour (None = from bar 0)
+    # --- v2 short-side protections (default off) ---
+    gap_exit_atr: Optional[float] = None    # exit at the open of a bar gapping >= this many ATR against the position
+                                            # vs the previous bar's close (squeeze circuit breaker), reason "gap"
+    time_stop_bars: Optional[int] = None    # at the close of this bar (entry bar = 1) ...
+    time_stop_min_R: float = 0.0            # ... exit if open profit < this many R, reason "time"
 
     def __post_init__(self) -> None:
         if self.tp_milestones is not None:
@@ -121,6 +136,10 @@ class BarrierParams:
         if (self.trail_atr_mult is not None and self.trail_atr_mult <= 0) or (
                 self.trail_pct is not None and not 0 < self.trail_pct < 1):
             raise ValueError("trail_atr_mult must be > 0 and trail_pct in (0, 1)")
+        if self.gap_exit_atr is not None and self.gap_exit_atr <= 0:
+            raise ValueError("gap_exit_atr must be > 0 or None")
+        if self.time_stop_bars is not None and self.time_stop_bars < 1:
+            raise ValueError("time_stop_bars must be >= 1 or None")
 
     @property
     def trailing(self) -> bool:
@@ -128,8 +147,10 @@ class BarrierParams:
 
     @property
     def extended(self) -> bool:
-        """True when milestone partials or an armed trailing stop are on (the shared _ExitBook path)."""
-        return self.tp_milestones is not None or self.trail_arm_atr is not None
+        """True when milestone partials, an armed trailing stop or a v2 protection (gap circuit breaker, time stop)
+        is on: those run on the shared _ExitBook path."""
+        return (self.tp_milestones is not None or self.trail_arm_atr is not None
+                or self.gap_exit_atr is not None or self.time_stop_bars is not None)
 
     @property
     def runner_fraction(self) -> float:
@@ -141,7 +162,7 @@ class BarrierParams:
 TP_MODES = ("fixed_atr", "retracement_50", "hybrid", "peak_recovery_50")
 SL_MODES = ("atr", "pct", "wider")
 MILESTONE_STOPS = ("none", "breakeven", "ladder")
-LABELLED_EXITS = ("tp", "sl", "vertical", "trail")   # completed outcomes ("censored" / "no_path" are not)
+LABELLED_EXITS = ("tp", "sl", "vertical", "trail", "gap", "time")   # completed outcomes ("censored" / "no_path" are not)
 
 
 @dataclass
@@ -149,19 +170,22 @@ class PortfolioParams:
     """Portfolio-level caps applied on top of the per-symbol non-overlap rule (None = no cap)."""
     max_concurrent_positions: Optional[int] = None
     max_per_sector: Optional[int] = None
+    max_new_per_sector_per_bar: Optional[int] = None   # v2: at most this many NEW entries per sector bucket per
+                                                       # entry bar (crowding_cap SEC_bar1 = 1); None = off
     sector_col: str = "cap_group"            # events column holding the sector bucket
     priority_col: Optional[str] = None       # same-bar entries are ranked by this column, then by symbol
     priority_ascending: bool = True
 
     def __post_init__(self) -> None:
-        for name in ("max_concurrent_positions", "max_per_sector"):
+        for name in ("max_concurrent_positions", "max_per_sector", "max_new_per_sector_per_bar"):
             v = getattr(self, name)
             if v is not None and v < 1:
                 raise ValueError(f"{name} must be >= 1 or None")
 
     @property
     def active(self) -> bool:
-        return self.max_concurrent_positions is not None or self.max_per_sector is not None
+        return (self.max_concurrent_positions is not None or self.max_per_sector is not None
+                or self.max_new_per_sector_per_bar is not None)
 
 
 @dataclass
@@ -291,7 +315,7 @@ class _ExitBook:
     """
 
     __slots__ = ("d", "entry", "atr", "bp", "sl", "sl_initial", "m_px", "m_frac", "next_m", "remaining",
-                 "best", "armed", "legs")
+                 "best", "armed", "legs", "prev_close", "risk")
 
     def __init__(self, direction: int, entry: float, atr: float, bp: BarrierParams, sl: float, tp: float) -> None:
         self.d, self.entry, self.atr, self.bp = direction, entry, atr, bp
@@ -306,6 +330,8 @@ class _ExitBook:
         self.best = entry
         self.armed = bp.trail_arm_atr is None
         self.legs: List[Tuple[str, float, float, int]] = []   # (reason, price, fraction of original size, bar no.)
+        self.prev_close: Optional[float] = None    # close of the last completed bar (gap circuit breaker reference)
+        self.risk = abs(entry - sl)                # initial stop distance = 1R (time stop)
 
     @property
     def is_open(self) -> bool:
@@ -338,6 +364,10 @@ class _ExitBook:
         if d * (o - self.sl) <= 0:                         # gap through the stop
             self.close_rest(self._stop_reason(), o, bar)
             return
+        ga = self.bp.gap_exit_atr
+        if ga is not None and self.prev_close is not None and d * (self.prev_close - o) >= ga * self.atr:
+            self.close_rest("gap", o, bar)                 # v2 squeeze circuit breaker: adverse gap vs prior close
+            return
         while self.next_m < len(self.m_px) and d * (o - self.m_px[self.next_m]) >= 0:
             self._book_milestone(o, bar)                   # gap through one or more milestones
         if not self.is_open:
@@ -363,9 +393,18 @@ class _ExitBook:
             self._book_milestone(self.m_px[self.next_m], bar)
             pend = self.next_m < len(self.m_px) and d * (extreme_fav - self.m_px[self.next_m]) >= 0
 
-    def after_bar(self, h: float, l: float) -> None:
+    def time_stop_hit(self, c: float, bar: int) -> bool:
+        """v2 time stop, checked at the close of bar `bar` (0 = entry bar) while the position is open."""
+        n = self.bp.time_stop_bars
+        if n is None or bar != n - 1 or not self.is_open or self.risk <= 0:
+            return False
+        return self.d * (c - self.entry) / self.risk < self.bp.time_stop_min_R
+
+    def after_bar(self, h: float, l: float, c: Optional[float] = None) -> None:
         """Move the stop for the NEXT bar from completed-bar information (never loosens)."""
         d, bp = self.d, self.bp
+        if c is not None:
+            self.prev_close = float(c)
         filled = self.next_m
         if filled and bp.milestone_stop != "none":
             level = self.entry if (bp.milestone_stop == "breakeven" or filled == 1) else self.m_px[filled - 2]
@@ -440,10 +479,12 @@ class BarrierPosition:
         n_before = len(book.legs)
         bar = self.bars_seen - 1
         book.step(o, h, l, bar)
+        if book.is_open and book.time_stop_hit(c, bar):
+            book.close_rest("time", c, bar)
         if book.is_open and self.bars_seen >= self.bars_until_vertical:
             book.close_rest("vertical", c, bar)
         if book.is_open:
-            book.after_bar(h, l)
+            book.after_bar(h, l, c)
         new = [(r, p, f) for r, p, f, _ in book.legs[n_before:]]
         self.last_fills = new
         self.fills.extend(new)
@@ -617,8 +658,12 @@ def _evaluate_extended(path: PricePath, direction: int, i0: int, i_end: int, com
         if not book.is_open:
             i_exit = i
             break
+        if book.time_stop_hit(path.close[i], i - i0):
+            book.close_rest("time", path.close[i], i - i0)
+            i_exit = i
+            break
         if i < i_end:
-            book.after_bar(path.high[i], path.low[i])
+            book.after_bar(path.high[i], path.low[i], path.close[i])
     if book.is_open:
         book.close_rest("vertical" if complete else "censored", path.close[i_end], i_end - i0)
         i_exit = i_end
@@ -718,7 +763,7 @@ def apply_portfolio_caps(events: pd.DataFrame, pp: PortfolioParams, taken_col: s
     out["cap_blocked"] = False
     if not pp.active:
         return out
-    if pp.max_per_sector is not None and pp.sector_col not in out.columns:
+    if (pp.max_per_sector is not None or pp.max_new_per_sector_per_bar is not None) and pp.sector_col not in out.columns:
         raise KeyError(f"max_per_sector needs a '{pp.sector_col}' column on the events")
     cand = out[out[taken_col].astype(bool) & out["entry_ts"].notna() & out["exit_ts"].notna()].copy()
     if cand.empty:
@@ -735,16 +780,20 @@ def apply_portfolio_caps(events: pd.DataFrame, pp: PortfolioParams, taken_col: s
     sectors = cand[pp.sector_col].astype(str).to_numpy() if pp.sector_col in cand.columns else None
     open_pos: List[Tuple[pd.Timestamp, Optional[str]]] = []
     blocked = []
+    new_on_bar: Dict[Tuple[pd.Timestamp, Optional[str]], int] = {}
     for k, (idx, entry, exit_) in enumerate(zip(cand.index, cand["_entry"], cand["_exit"])):
         open_pos = [p for p in open_pos if p[0] >= entry]
         sec = sectors[k] if sectors is not None else None
         full = pp.max_concurrent_positions is not None and len(open_pos) >= pp.max_concurrent_positions
         crowded = (pp.max_per_sector is not None
                    and sum(1 for p in open_pos if p[1] == sec) >= pp.max_per_sector)
-        if full or crowded:
+        bar_crowded = (pp.max_new_per_sector_per_bar is not None
+                       and new_on_bar.get((entry, sec), 0) >= pp.max_new_per_sector_per_bar)
+        if full or crowded or bar_crowded:
             blocked.append(idx)
         else:
             open_pos.append((exit_, sec))
+            new_on_bar[(entry, sec)] = new_on_bar.get((entry, sec), 0) + 1
     out.loc[blocked, "cap_blocked"] = True
     out[taken_col] = out[taken_col].astype(bool) & ~out["cap_blocked"]
     return out
@@ -782,6 +831,77 @@ def sample_baseline(features_by_symbol: Dict[str, pd.DataFrame], events: pd.Data
             **({"lt_swing_peak": sub["lt_swing_peak"].to_numpy()} if "lt_swing_peak" in sub.columns else {}),
         }))
     return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
+
+
+# --------------------------------------------------------------------------------------
+# v2 paired legs: primary barrier trade + notional hedge leg
+# --------------------------------------------------------------------------------------
+@dataclass
+class PairedPosition:
+    """Live / QC manager of a hedged pair (e.g. a panic_hammer long + a short in its sector ETF).
+
+    The primary leg is an ordinary BarrierPosition. The hedge leg is opened at the same open as the primary
+    (hedge_entry_price = the hedge instrument's open on the entry bar), sized hedge_ratio x the primary's entry
+    notional, in direction hedge_direction (normally -primary.direction), and is covered MARKET-ON-CLOSE on the
+    session the primary exits. update() takes the primary's bar and the hedge instrument's close of that bar and
+    returns None while open, else {"primary": (reason, fill), "hedge": ("pair_moc", hedge_close)}.
+    build_pair_hedges() is the vectorised twin used by the backtest (parity asserted in tests).
+    """
+
+    primary: BarrierPosition
+    hedge_symbol: str
+    hedge_ratio: float
+    hedge_entry_price: float
+    hedge_direction: int = 0
+    closed: bool = field(init=False, default=False)
+
+    def __post_init__(self) -> None:
+        if self.hedge_direction == 0:
+            self.hedge_direction = -int(self.primary.direction)
+        if not self.hedge_ratio > 0 or not self.hedge_entry_price > 0:
+            raise ValueError("hedge_ratio and hedge_entry_price must be > 0")
+
+    def hedge_shares(self, primary_shares: float) -> float:
+        return self.hedge_ratio * primary_shares * self.primary.entry_price / self.hedge_entry_price
+
+    def update(self, o: float, h: float, l: float, c: float, hedge_close: float) -> Optional[dict]:
+        if self.closed:
+            return None
+        res = self.primary.update(o, h, l, c)
+        if res is None:
+            return None
+        self.closed = True
+        return {"primary": res, "hedge": ("pair_moc", float(hedge_close))}
+
+
+def build_pair_hedges(primary: pd.DataFrame, paths: Dict[str, PricePath], hedge_symbol_col: str = "hedge_symbol",
+                      hedge_ratio_col: str = "hedge_ratio") -> pd.DataFrame:
+    """Hedge-leg rows for labelled primary trades (vectorised twin of PairedPosition).
+
+    Each primary row needs symbol, direction, entry_ts, exit_ts, pair_id and the hedge columns. The hedge row enters at
+    the hedge instrument's OPEN on the primary's entry bar and exits at its CLOSE on the primary's exit bar (MOC),
+    direction = -primary direction, size_mode 'hedge' (the simulator sizes it as hedge_ratio x the primary's realised
+    entry notional). Rows whose hedge bar is missing are dropped (the pair then trades unhedged and is flagged)."""
+    rows = []
+    for r in primary.itertuples(index=False):
+        hp = paths.get(getattr(r, hedge_symbol_col))
+        if hp is None:
+            continue
+        ts = pd.DatetimeIndex(pd.to_datetime(hp.ts, utc=True))
+        ie = ts.get_indexer([pd.Timestamp(r.entry_ts)])[0]
+        ix = ts.get_indexer([pd.Timestamp(r.exit_ts)])[0]
+        if ie < 0 or ix < 0:
+            continue
+        rows.append({
+            "symbol": getattr(r, hedge_symbol_col), "direction": -int(r.direction), "pair_id": r.pair_id,
+            "pair_symbol": r.symbol, "hedge_ratio": float(getattr(r, hedge_ratio_col)),
+            "entry_ts": ts[ie], "entry_price": float(hp.open[ie]), "exit_ts": ts[ix], "exit_price": float(hp.close[ix]),
+            "exit_reason": "pair_moc", "size_mode": "hedge", "sl_price": np.nan, "net_R": np.nan, "R": np.nan,
+            "gross_ret": -int(r.direction) * (float(hp.close[ix]) / float(hp.open[ie]) - 1.0),
+            "signal_session": getattr(r, "signal_session", None), "period": getattr(r, "period", None),
+            "bars_held": int(ix - ie + 1), "sessions_held": int(ix - ie + 1),
+        })
+    return pd.DataFrame(rows)
 
 
 # --------------------------------------------------------------------------------------

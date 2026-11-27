@@ -54,7 +54,10 @@ class NewsLoader:
     def __init__(self, api_key: Optional[str] = None, secret_key: Optional[str] = None,
                  fmp_key: Optional[str] = None, cache_path: Optional[Path] = None,
                  offline: bool = False, lookback_hours: int = 24, max_articles: int = 8,
-                 priority_keywords: Optional[Tuple[str, ...]] = None, max_pages: int = 1) -> None:
+                 priority_keywords: Optional[Tuple[str, ...]] = None, max_pages: int = 1,
+                 read_fallback: Optional[Path] = None) -> None:
+        # v2: cache_path is the writable file; read_fallback (the shared v1 cache) is read while it does not exist
+        self.read_fallback = Path(read_fallback) if read_fallback else None
         self.priority_keywords = tuple(priority_keywords) if priority_keywords else None
         self.max_pages = max(1, int(max_pages))     # Alpaca pages of 50; 1 = the original single request
         self.api_key = api_key
@@ -69,10 +72,13 @@ class NewsLoader:
 
     def _load_cache(self) -> pd.DataFrame:
         """Load cached news table from disk if available."""
-        if self.cache_path.is_file():
+        src = self.cache_path
+        if not src.is_file() and self.read_fallback is not None and self.read_fallback.is_file():
+            src = self.read_fallback
+        if src.is_file():
             try:
-                df = pd.read_parquet(self.cache_path)
-                logger.info("loaded %d cached event news records from %s", len(df), self.cache_path)
+                df = pd.read_parquet(src)
+                logger.info("loaded %d cached event news records from %s", len(df), src)
                 return df
             except Exception as e:
                 logger.warning("failed to read news cache (%s); starting fresh", e)

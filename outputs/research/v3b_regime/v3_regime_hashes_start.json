@@ -1,0 +1,21 @@
+{
+  "note": "sha256 of v3's frozen negative record at v3b start; tests assert unchanged",
+  "sha256": {
+    "v3_regime/design_base_years.csv": "9098de98473426ef96162c2cfbbb609cb1d522ddbec55b90110c8434cc78dd42",
+    "v3_regime/design_portfolio_rows.csv": "2e1f5838d3ad61d2cc016441dce6d6daabb7acae2b5cb3c52594dc1cdc73ba68",
+    "v3_regime/design_turnover_rows.csv": "576e94386b7009bf846d43d6d675099d4919d516e149a09a8f59352078e79fd8",
+    "v3_regime/final_attribution.csv": "7fd5627d37a2d774e36b0698eae105dd4c4b825c0d62b7ef30bcc36252d319e6",
+    "v3_regime/final_stress.csv": "3fd3dc9d2c544d33f16db0a7e2b7fc71e3232b1a4d9f5025b1a073ab2a9898c2",
+    "v3_regime/final_table.csv": "b81bdc211ea81245b242af621a62d8e1591ac276d987cf6212afc33c85133de2",
+    "v3_regime/final_years.csv": "3fddaa1497d9d0b13680c2c5f5fb7b34777cd0f329ee934bd4dc670ee14de1e5",
+    "v3_regime/freeze.json": "575830af2e3094a1d827217d67a0bf1ef9f400412a1784db87e5914aa8266cce",
+    "v3_regime/holdout_done.json": "fe942ab0ab84229dc6fed394018571f99765da25a9df828f68512bc083ddd8ed",
+    "v3_regime/l1_ablation.csv": "e1dffc947db58041d8e5de6435efcd8865d9ddde5612a53f595471c6ecc48869",
+    "v3_regime/post_freeze_candidates.csv": "2216553223ddf35c10f06f994efb630353aa6b1fbc069b52a3b66a0060adbc93",
+    "v3_regime/preregistration.json": "1f0fec82aa3fdb1aa43c417a0a4fb317bcc1409ce90295d682b6755b1479a0ab",
+    "v3_regime/regime_diag_design.csv": "968f821b83cb804c6e78d60163be6a40a53970713284c2d67117122a4abad356",
+    "v3_regime/regime_diag_holdout.csv": "4dd6983bc392357c899a1df797604402c298c8720bc2cc394a61f8e9035d9a74",
+    "v3_regime/turnover_table.csv": "59a40c20ba2daf0771408c059aaf967fcbde0d85f1d537c821a195b245dbf6cb",
+    "v3_regime_report.md": "29c9c1e8b5724adb0df9b0fdb6499ab0ab2604fbba63d77ea275dafdbb8679c1"
+  }
+}

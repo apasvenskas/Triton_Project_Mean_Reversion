@@ -1,0 +1,1043 @@
+{
+  "ran": "2026-11-21 21:26:10 PST",
+  "cal_end": "2018-12-31",
+  "macro_rows": 3020,
+  "macro_last": "2018-12-31",
+  "prereg_written": "2026-11-21 21:24:19 PST",
+  "code_sha16": {
+    "lab": "28e4981ec8dd8658",
+    "regime_v3b": "77bee110e0a06e13",
+    "v3b_book": "91fb2dcb605f3fca",
+    "macro_cache": "03a4a43dc01db452"
+  },
+  "calibrated": {
+    "A1_ajm_vel_eq50": {
+      "lam_enter": 4.0,
+      "lam_exit": 1.0
+    },
+    "S1_logit_eq50": {
+      "thr_mult": 2.0
+    }
+  },
+  "r2macro_reference": {
+    "2007-01-03..2018-12-31": {
+      "span": [
+        "2007-01-03",
+        "2018-12-31"
+      ],
+      "on_pct": 10.562913907284768,
+      "active_sessions": 319,
+      "switches_per_yr": 13.267549668874173,
+      "episodes": 80,
+      "avg_episode": 3.9875,
+      "overlay_ret_pa_pct": -0.7968862923715444,
+      "proxy_sharpe": 0.4800923113828835,
+      "proxy_sharpe_base": 0.4458907794329238,
+      "proxy_dsharpe": 0.034201531949959674,
+      "proxy_maxdd_pct": -25.954771472782166,
+      "proxy_maxdd_base_pct": -31.529117552605857,
+      "proxy_calmar": 0.1272145532341735,
+      "proxy_calmar_base": 0.12433475321986154,
+      "fwd5_w_pct": 0.29454607241208863,
+      "fwd5_off_pct": 0.14585196075269988,
+      "fwd10_w_pct": 0.3408831955526769,
+      "fwd10_off_pct": 0.32108025279927355,
+      "fwd20_w_pct": 0.3240778395011406,
+      "fwd20_off_pct": 0.7045613319939864
+    },
+    "2010-01-04..2018-12-31": {
+      "span": [
+        "2010-01-04",
+        "2018-12-31"
+      ],
+      "on_pct": 7.376325088339223,
+      "active_sessions": 167,
+      "switches_per_yr": 9.683745583038869,
+      "episodes": 44,
+      "avg_episode": 3.7954545454545454,
+      "overlay_ret_pa_pct": -1.1498731253965724,
+      "proxy_sharpe": 0.7683684778912862,
+      "proxy_sharpe_base": 0.8170518587843183,
+      "proxy_dsharpe": -0.04868338089303215,
+      "proxy_maxdd_pct": -11.434165350222148,
+      "proxy_maxdd_base_pct": -10.293800707427847,
+      "proxy_calmar": 0.41574650248171136,
+      "proxy_calmar_base": 0.5722295368471777,
+      "fwd5_w_pct": 0.8612996973961454,
+      "fwd5_off_pct": 0.1803158278346628,
+      "fwd10_w_pct": 1.5454960186612732,
+      "fwd10_off_pct": 0.37964876108435486,
+      "fwd20_w_pct": 2.6003293702003916,
+      "fwd20_off_pct": 0.849331587838398
+    }
+  },
+  "screens": {
+    "V1_tsgate_eq50": {
+      "span": [
+        "2007-01-03",
+        "2018-12-31"
+      ],
+      "S1_neg_fwd": false,
+      "S2_less_whipsaw": true,
+      "S3_proxy_risk_adj": true,
+      "G0": false,
+      "throttle_only": false,
+      "r2macro_switches_per_yr": 13.267549668874173,
+      "metrics": {
+        "primary": {
+          "span": [
+            "2007-01-03",
+            "2018-12-31"
+          ],
+          "on_pct": 7.152317880794702,
+          "active_sessions": 216,
+          "switches_per_yr": 10.43046357615894,
+          "episodes": 63,
+          "avg_episode": 3.4285714285714284,
+          "overlay_ret_pa_pct": -0.24116373336758729,
+          "proxy_sharpe": 0.5362195828051762,
+          "proxy_sharpe_base": 0.4458907794329238,
+          "proxy_dsharpe": 0.09032880337225241,
+          "proxy_maxdd_pct": -26.30292690470174,
+          "proxy_maxdd_base_pct": -31.529117552605857,
+          "proxy_calmar": 0.14662153670455422,
+          "proxy_calmar_base": 0.12433475321986154,
+          "fwd5_w_pct": 0.3050917267607515,
+          "fwd5_off_pct": 0.15052042025104126,
+          "fwd10_w_pct": 0.16672735385369833,
+          "fwd10_off_pct": 0.3346621862250801,
+          "fwd20_w_pct": 0.37973697056758093,
+          "fwd20_off_pct": 0.6870544784497322,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 3,
+              "exit_lag_sessions": 3
+            },
+            "2009-03-09": {
+              "post15_active": 1,
+              "exit_lag_sessions": 2
+            },
+            "2010-07-02": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2011-10-03": {
+              "post15_active": 2,
+              "exit_lag_sessions": 3
+            },
+            "2015-08-25": {
+              "post15_active": 6,
+              "exit_lag_sessions": 7
+            },
+            "2016-02-11": {
+              "post15_active": 1,
+              "exit_lag_sessions": 0
+            },
+            "2018-02-08": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            }
+          },
+          "episodes_pre2019": {
+            "GFC 2008-09": {
+              "overlay_pct_equity": 10.57589432804145,
+              "hedged_sessions": 55,
+              "spy_ret_pct": -38.32527083424011
+            },
+            "2010 flash": {
+              "overlay_pct_equity": -2.0307961928248366,
+              "hedged_sessions": 4,
+              "spy_ret_pct": -6.95983730759383
+            },
+            "2011 downgrade": {
+              "overlay_pct_equity": -1.451419744149312,
+              "hedged_sessions": 32,
+              "spy_ret_pct": -8.81556899207201
+            },
+            "2015 Aug": {
+              "overlay_pct_equity": 0.7345527254932361,
+              "hedged_sessions": 12,
+              "spy_ret_pct": -7.48950842524475
+            },
+            "2016 Jan-Feb": {
+              "overlay_pct_equity": -1.1063728947816756,
+              "hedged_sessions": 6,
+              "spy_ret_pct": -5.568704514250666
+            },
+            "2018 Feb": {
+              "overlay_pct_equity": 1.0742821627312715,
+              "hedged_sessions": 5,
+              "spy_ret_pct": -6.797931921288535
+            },
+            "2018 Q4": {
+              "overlay_pct_equity": 2.3934656790536875,
+              "hedged_sessions": 24,
+              "spy_ret_pct": -14.011173204683347
+            }
+          }
+        },
+        "fallback_proxy_curve": {
+          "span": [
+            "2007-01-03",
+            "2018-12-31"
+          ],
+          "on_pct": 10.529801324503312,
+          "active_sessions": 318,
+          "switches_per_yr": 12.766887417218543,
+          "episodes": 77,
+          "avg_episode": 4.12987012987013,
+          "overlay_ret_pa_pct": -0.704026869489014,
+          "proxy_sharpe": 0.4859655705482981,
+          "proxy_sharpe_base": 0.4458907794329238,
+          "proxy_dsharpe": 0.040074791115374264,
+          "proxy_maxdd_pct": -27.706619114409836,
+          "proxy_maxdd_base_pct": -31.529117552605857,
+          "proxy_calmar": 0.1223514749134028,
+          "proxy_calmar_base": 0.12433475321986154,
+          "fwd5_w_pct": 0.33479147941259046,
+          "fwd5_off_pct": 0.14124495916887392,
+          "fwd10_w_pct": 0.4816908534041471,
+          "fwd10_off_pct": 0.3050369679452768,
+          "fwd20_w_pct": 0.5399650139671425,
+          "fwd20_off_pct": 0.6803440207651019,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 3,
+              "exit_lag_sessions": 3
+            },
+            "2009-03-09": {
+              "post15_active": 2,
+              "exit_lag_sessions": 2
+            },
+            "2010-07-02": {
+              "post15_active": 1,
+              "exit_lag_sessions": 2
+            },
+            "2011-10-03": {
+              "post15_active": 2,
+              "exit_lag_sessions": 3
+            },
+            "2015-08-25": {
+              "post15_active": 6,
+              "exit_lag_sessions": 7
+            },
+            "2016-02-11": {
+              "post15_active": 2,
+              "exit_lag_sessions": 3
+            },
+            "2018-02-08": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            }
+          }
+        }
+      }
+    },
+    "V2_tssoft_eq50": {
+      "span": [
+        "2007-01-03",
+        "2018-12-31"
+      ],
+      "S1_neg_fwd": false,
+      "S2_less_whipsaw": true,
+      "S3_proxy_risk_adj": false,
+      "G0": false,
+      "throttle_only": false,
+      "r2macro_switches_per_yr": 13.267549668874173,
+      "metrics": {
+        "primary": {
+          "span": [
+            "2007-01-03",
+            "2018-12-31"
+          ],
+          "on_pct": 9.470198675496688,
+          "active_sessions": 286,
+          "switches_per_yr": 11.431788079470198,
+          "episodes": 69,
+          "avg_episode": 4.144927536231884,
+          "overlay_ret_pa_pct": -0.7360231004149226,
+          "proxy_sharpe": 0.4738582230142736,
+          "proxy_sharpe_base": 0.4458907794329238,
+          "proxy_dsharpe": 0.027967443581349782,
+          "proxy_maxdd_pct": -27.835775448029842,
+          "proxy_maxdd_base_pct": -31.529117552605857,
+          "proxy_calmar": 0.12025712760855467,
+          "proxy_calmar_base": 0.12433475321986154,
+          "fwd5_w_pct": 0.26423911273611633,
+          "fwd5_off_pct": 0.16091672922775188,
+          "fwd10_w_pct": 0.16831650326905118,
+          "fwd10_off_pct": 0.3347394706560995,
+          "fwd20_w_pct": 0.2556939201651718,
+          "fwd20_off_pct": 0.7160976427425858,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 3,
+              "exit_lag_sessions": 3
+            },
+            "2009-03-09": {
+              "post15_active": 2,
+              "exit_lag_sessions": 2
+            },
+            "2010-07-02": {
+              "post15_active": 0,
+              "exit_lag_sessions": 1
+            },
+            "2011-10-03": {
+              "post15_active": 2,
+              "exit_lag_sessions": 3
+            },
+            "2015-08-25": {
+              "post15_active": 6,
+              "exit_lag_sessions": 7
+            },
+            "2016-02-11": {
+              "post15_active": 2,
+              "exit_lag_sessions": 3
+            },
+            "2018-02-08": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            }
+          },
+          "episodes_pre2019": {
+            "GFC 2008-09": {
+              "overlay_pct_equity": 7.530663624704272,
+              "hedged_sessions": 62,
+              "spy_ret_pct": -38.32527083424011
+            },
+            "2010 flash": {
+              "overlay_pct_equity": -1.7713725842682992,
+              "hedged_sessions": 9,
+              "spy_ret_pct": -6.95983730759383
+            },
+            "2011 downgrade": {
+              "overlay_pct_equity": -2.4785487684219607,
+              "hedged_sessions": 32,
+              "spy_ret_pct": -8.81556899207201
+            },
+            "2015 Aug": {
+              "overlay_pct_equity": -0.8149349775983451,
+              "hedged_sessions": 13,
+              "spy_ret_pct": -7.48950842524475
+            },
+            "2016 Jan-Feb": {
+              "overlay_pct_equity": -0.6558609874196035,
+              "hedged_sessions": 15,
+              "spy_ret_pct": -5.568704514250666
+            },
+            "2018 Feb": {
+              "overlay_pct_equity": 0.5097324955427923,
+              "hedged_sessions": 7,
+              "spy_ret_pct": -6.797931921288535
+            },
+            "2018 Q4": {
+              "overlay_pct_equity": 1.6590585734113101,
+              "hedged_sessions": 33,
+              "spy_ret_pct": -14.011173204683347
+            }
+          }
+        },
+        "fallback_proxy_curve": {
+          "span": [
+            "2007-01-03",
+            "2018-12-31"
+          ],
+          "on_pct": 10.960264900662251,
+          "active_sessions": 331,
+          "switches_per_yr": 13.7682119205298,
+          "episodes": 83,
+          "avg_episode": 3.9879518072289155,
+          "overlay_ret_pa_pct": -0.6920107133504162,
+          "proxy_sharpe": 0.4888181680523691,
+          "proxy_sharpe_base": 0.4458907794329238,
+          "proxy_dsharpe": 0.042927388619445284,
+          "proxy_maxdd_pct": -27.898722149482168,
+          "proxy_maxdd_base_pct": -31.529117552605857,
+          "proxy_calmar": 0.1220064869206176,
+          "proxy_calmar_base": 0.12433475321986154,
+          "fwd5_w_pct": 0.3233377939354451,
+          "fwd5_off_pct": 0.14557315144355706,
+          "fwd10_w_pct": 0.4389112824937836,
+          "fwd10_off_pct": 0.32517661308680645,
+          "fwd20_w_pct": 0.5299024904083157,
+          "fwd20_off_pct": 0.6923502564463468,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 3,
+              "exit_lag_sessions": 3
+            },
+            "2009-03-09": {
+              "post15_active": 2,
+              "exit_lag_sessions": 2
+            },
+            "2010-07-02": {
+              "post15_active": 1,
+              "exit_lag_sessions": 2
+            },
+            "2011-10-03": {
+              "post15_active": 2,
+              "exit_lag_sessions": 3
+            },
+            "2015-08-25": {
+              "post15_active": 6,
+              "exit_lag_sessions": 7
+            },
+            "2016-02-11": {
+              "post15_active": 2,
+              "exit_lag_sessions": 3
+            },
+            "2018-02-08": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            }
+          }
+        }
+      }
+    },
+    "A1_ajm_vel_eq50": {
+      "span": [
+        "2010-01-04",
+        "2018-12-31"
+      ],
+      "S1_neg_fwd": false,
+      "S2_less_whipsaw": true,
+      "S3_proxy_risk_adj": false,
+      "G0": false,
+      "throttle_only": false,
+      "r2macro_switches_per_yr": 9.683745583038869,
+      "metrics": {
+        "primary": {
+          "span": [
+            "2010-01-04",
+            "2018-12-31"
+          ],
+          "on_pct": 9.275618374558304,
+          "active_sessions": 210,
+          "switches_per_yr": 8.125441696113073,
+          "episodes": 37,
+          "avg_episode": 5.675675675675675,
+          "overlay_ret_pa_pct": -0.6893434251745243,
+          "proxy_sharpe": 0.8330939279699848,
+          "proxy_sharpe_base": 0.8170518587843183,
+          "proxy_dsharpe": 0.01604206918566653,
+          "proxy_maxdd_pct": -9.535768805360345,
+          "proxy_maxdd_base_pct": -10.293800707427847,
+          "proxy_calmar": 0.5487690399407639,
+          "proxy_calmar_base": 0.5722295368471777,
+          "fwd5_w_pct": 0.35365653545143577,
+          "fwd5_off_pct": 0.21672504974679604,
+          "fwd10_w_pct": 0.9969169832727486,
+          "fwd10_off_pct": 0.4083711706214757,
+          "fwd20_w_pct": 1.79499639056287,
+          "fwd20_off_pct": 0.8861879106218064,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2009-03-09": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2010-07-02": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2011-10-03": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2015-08-25": {
+              "post15_active": 4,
+              "exit_lag_sessions": 5
+            },
+            "2016-02-11": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2018-02-08": {
+              "post15_active": 3,
+              "exit_lag_sessions": 4
+            }
+          },
+          "episodes_pre2019": {
+            "GFC 2008-09": {
+              "overlay_pct_equity": 0.0,
+              "hedged_sessions": 0,
+              "spy_ret_pct": -38.32527083424011
+            },
+            "2010 flash": {
+              "overlay_pct_equity": 0.950031978844156,
+              "hedged_sessions": 15,
+              "spy_ret_pct": -6.95983730759383
+            },
+            "2011 downgrade": {
+              "overlay_pct_equity": 1.7703053976898149,
+              "hedged_sessions": 11,
+              "spy_ret_pct": -8.81556899207201
+            },
+            "2015 Aug": {
+              "overlay_pct_equity": -1.6261583928157457,
+              "hedged_sessions": 6,
+              "spy_ret_pct": -7.48950842524475
+            },
+            "2016 Jan-Feb": {
+              "overlay_pct_equity": 1.6317177756398356,
+              "hedged_sessions": 11,
+              "spy_ret_pct": -5.568704514250666
+            },
+            "2018 Feb": {
+              "overlay_pct_equity": 0.7597920113572896,
+              "hedged_sessions": 14,
+              "spy_ret_pct": -6.797931921288535
+            },
+            "2018 Q4": {
+              "overlay_pct_equity": 3.2695105281431243,
+              "hedged_sessions": 24,
+              "spy_ret_pct": -14.011173204683347
+            }
+          }
+        },
+        "fallback_proxy_curve": {
+          "span": [
+            "2010-01-04",
+            "2018-12-31"
+          ],
+          "on_pct": 9.408127208480565,
+          "active_sessions": 213,
+          "switches_per_yr": 8.570671378091873,
+          "episodes": 39,
+          "avg_episode": 5.461538461538462,
+          "overlay_ret_pa_pct": -0.9926369435943289,
+          "proxy_sharpe": 0.778002638472912,
+          "proxy_sharpe_base": 0.8170518587843183,
+          "proxy_dsharpe": -0.03904922031140634,
+          "proxy_maxdd_pct": -7.779919987893047,
+          "proxy_maxdd_base_pct": -10.293800707427847,
+          "proxy_calmar": 0.6311375084889269,
+          "proxy_calmar_base": 0.5722295368471777,
+          "fwd5_w_pct": 0.3951174852368452,
+          "fwd5_off_pct": 0.21232004145207198,
+          "fwd10_w_pct": 1.0833176425251447,
+          "fwd10_off_pct": 0.3989119648041866,
+          "fwd20_w_pct": 1.7363773849508484,
+          "fwd20_off_pct": 0.8906206050359978,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2009-03-09": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2010-07-02": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2011-10-03": {
+              "post15_active": 1,
+              "exit_lag_sessions": 0
+            },
+            "2015-08-25": {
+              "post15_active": 4,
+              "exit_lag_sessions": 5
+            },
+            "2016-02-11": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2018-02-08": {
+              "post15_active": 3,
+              "exit_lag_sessions": 4
+            }
+          }
+        }
+      }
+    },
+    "S1_logit_eq50": {
+      "span": [
+        "2010-01-04",
+        "2018-12-31"
+      ],
+      "S1_neg_fwd": false,
+      "S2_less_whipsaw": true,
+      "S3_proxy_risk_adj": true,
+      "G0": false,
+      "throttle_only": false,
+      "r2macro_switches_per_yr": 9.683745583038869,
+      "metrics": {
+        "primary": {
+          "span": [
+            "2010-01-04",
+            "2018-12-31"
+          ],
+          "on_pct": 5.123674911660777,
+          "active_sessions": 116,
+          "switches_per_yr": 3.2279151943462896,
+          "episodes": 15,
+          "avg_episode": 7.733333333333333,
+          "overlay_ret_pa_pct": -0.03857623733795962,
+          "proxy_sharpe": 0.8983343935042093,
+          "proxy_sharpe_base": 0.8170518587843183,
+          "proxy_dsharpe": 0.081282534719891,
+          "proxy_maxdd_pct": -9.585326550457108,
+          "proxy_maxdd_base_pct": -10.293800707427847,
+          "proxy_calmar": 0.6157109083944984,
+          "proxy_calmar_base": 0.5722295368471777,
+          "fwd5_w_pct": 0.10057222442567981,
+          "fwd5_off_pct": 0.23579577515652375,
+          "fwd10_w_pct": 0.15166634781121272,
+          "fwd10_off_pct": 0.47611252051011327,
+          "fwd20_w_pct": -0.2214476059536018,
+          "fwd20_off_pct": 1.02177915627753,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2009-03-09": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2010-07-02": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2011-10-03": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2015-08-25": {
+              "post15_active": 14,
+              "exit_lag_sessions": 15
+            },
+            "2016-02-11": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2018-02-08": {
+              "post15_active": 13,
+              "exit_lag_sessions": 11
+            }
+          },
+          "episodes_pre2019": {
+            "GFC 2008-09": {
+              "overlay_pct_equity": 0.0,
+              "hedged_sessions": 0,
+              "spy_ret_pct": -38.32527083424011
+            },
+            "2010 flash": {
+              "overlay_pct_equity": 1.9587190343201517,
+              "hedged_sessions": 17,
+              "spy_ret_pct": -6.95983730759383
+            },
+            "2011 downgrade": {
+              "overlay_pct_equity": 0.6156555220713025,
+              "hedged_sessions": 24,
+              "spy_ret_pct": -8.81556899207201
+            },
+            "2015 Aug": {
+              "overlay_pct_equity": 0.015890941210319753,
+              "hedged_sessions": 18,
+              "spy_ret_pct": -7.48950842524475
+            },
+            "2016 Jan-Feb": {
+              "overlay_pct_equity": -0.07462881529533136,
+              "hedged_sessions": 4,
+              "spy_ret_pct": -5.568704514250666
+            },
+            "2018 Feb": {
+              "overlay_pct_equity": -3.6918026563267827,
+              "hedged_sessions": 24,
+              "spy_ret_pct": -6.797931921288535
+            },
+            "2018 Q4": {
+              "overlay_pct_equity": 0.8295921592062889,
+              "hedged_sessions": 29,
+              "spy_ret_pct": -14.011173204683347
+            }
+          }
+        },
+        "fallback_proxy_curve": {
+          "span": [
+            "2010-01-04",
+            "2018-12-31"
+          ],
+          "on_pct": 4.151943462897526,
+          "active_sessions": 94,
+          "switches_per_yr": 3.6731448763250882,
+          "episodes": 17,
+          "avg_episode": 5.529411764705882,
+          "overlay_ret_pa_pct": -0.955610018066438,
+          "proxy_sharpe": 0.744649415661771,
+          "proxy_sharpe_base": 0.8170518587843183,
+          "proxy_dsharpe": -0.07240244312254729,
+          "proxy_maxdd_pct": -12.593165400987182,
+          "proxy_maxdd_base_pct": -10.293800707427847,
+          "proxy_calmar": 0.39113368757712585,
+          "proxy_calmar_base": 0.5722295368471777,
+          "fwd5_w_pct": 0.26240279268655764,
+          "fwd5_off_pct": 0.22778755456145613,
+          "fwd10_w_pct": 0.36172185236896554,
+          "fwd10_off_pct": 0.4646920236519442,
+          "fwd20_w_pct": 0.34321026699733737,
+          "fwd20_off_pct": 0.9888177976167459,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2009-03-09": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2010-07-02": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2011-10-03": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2015-08-25": {
+              "post15_active": 15,
+              "exit_lag_sessions": 16
+            },
+            "2016-02-11": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2018-02-08": {
+              "post15_active": 8,
+              "exit_lag_sessions": 0
+            }
+          }
+        }
+      }
+    },
+    "G1_cjmgate_eq50": {
+      "span": [
+        "2010-01-04",
+        "2018-12-31"
+      ],
+      "S1_neg_fwd": false,
+      "S2_less_whipsaw": true,
+      "S3_proxy_risk_adj": false,
+      "G0": false,
+      "throttle_only": false,
+      "r2macro_switches_per_yr": 9.683745583038869,
+      "metrics": {
+        "primary": {
+          "span": [
+            "2010-01-04",
+            "2018-12-31"
+          ],
+          "on_pct": 2.4734982332155475,
+          "active_sessions": 56,
+          "switches_per_yr": 3.2279151943462896,
+          "episodes": 15,
+          "avg_episode": 3.7333333333333334,
+          "overlay_ret_pa_pct": -1.406795386912806,
+          "proxy_sharpe": 0.6583704079614963,
+          "proxy_sharpe_base": 0.8170518587843183,
+          "proxy_dsharpe": -0.15868145082282203,
+          "proxy_maxdd_pct": -15.353442691517227,
+          "proxy_maxdd_base_pct": -10.293800707427847,
+          "proxy_calmar": 0.28911709994025603,
+          "proxy_calmar_base": 0.5722295368471777,
+          "fwd5_w_pct": 1.1963782329511408,
+          "fwd5_off_pct": 0.21869407282877895,
+          "fwd10_w_pct": 1.6663100132957873,
+          "fwd10_off_pct": 0.4443425535402259,
+          "fwd20_w_pct": 1.1318507248564176,
+          "fwd20_off_pct": 0.9675217530837893,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2009-03-09": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2010-07-02": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2011-10-03": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2015-08-25": {
+              "post15_active": 7,
+              "exit_lag_sessions": 7
+            },
+            "2016-02-11": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2018-02-08": {
+              "post15_active": 4,
+              "exit_lag_sessions": 5
+            }
+          },
+          "episodes_pre2019": {
+            "GFC 2008-09": {
+              "overlay_pct_equity": 0.0,
+              "hedged_sessions": 0,
+              "spy_ret_pct": -38.32527083424011
+            },
+            "2010 flash": {
+              "overlay_pct_equity": -1.9872415247715935,
+              "hedged_sessions": 11,
+              "spy_ret_pct": -6.95983730759383
+            },
+            "2011 downgrade": {
+              "overlay_pct_equity": -5.868909271868409,
+              "hedged_sessions": 10,
+              "spy_ret_pct": -8.81556899207201
+            },
+            "2015 Aug": {
+              "overlay_pct_equity": -1.7479347045903462,
+              "hedged_sessions": 8,
+              "spy_ret_pct": -7.48950842524475
+            },
+            "2016 Jan-Feb": {
+              "overlay_pct_equity": -1.1777829950688263,
+              "hedged_sessions": 3,
+              "spy_ret_pct": -5.568704514250666
+            },
+            "2018 Feb": {
+              "overlay_pct_equity": -1.2615799970011523,
+              "hedged_sessions": 6,
+              "spy_ret_pct": -6.797931921288535
+            },
+            "2018 Q4": {
+              "overlay_pct_equity": -0.5953799034083727,
+              "hedged_sessions": 18,
+              "spy_ret_pct": -14.011173204683347
+            }
+          }
+        },
+        "fallback_proxy_curve": {
+          "span": [
+            "2010-01-04",
+            "2018-12-31"
+          ],
+          "on_pct": 2.4734982332155475,
+          "active_sessions": 56,
+          "switches_per_yr": 3.2279151943462896,
+          "episodes": 15,
+          "avg_episode": 3.7333333333333334,
+          "overlay_ret_pa_pct": -1.406795386912806,
+          "proxy_sharpe": 0.6583704079614963,
+          "proxy_sharpe_base": 0.8170518587843183,
+          "proxy_dsharpe": -0.15868145082282203,
+          "proxy_maxdd_pct": -15.353442691517227,
+          "proxy_maxdd_base_pct": -10.293800707427847,
+          "proxy_calmar": 0.28911709994025603,
+          "proxy_calmar_base": 0.5722295368471777,
+          "fwd5_w_pct": 1.1963782329511408,
+          "fwd5_off_pct": 0.21869407282877895,
+          "fwd10_w_pct": 1.6663100132957873,
+          "fwd10_off_pct": 0.4443425535402259,
+          "fwd20_w_pct": 1.1318507248564176,
+          "fwd20_off_pct": 0.9675217530837893,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2009-03-09": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2010-07-02": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2011-10-03": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2015-08-25": {
+              "post15_active": 7,
+              "exit_lag_sessions": 7
+            },
+            "2016-02-11": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2018-02-08": {
+              "post15_active": 4,
+              "exit_lag_sessions": 5
+            }
+          }
+        }
+      }
+    },
+    "T1_tsgate_throttle": {
+      "span": [
+        "2007-01-03",
+        "2018-12-31"
+      ],
+      "S1_neg_fwd": false,
+      "S2_less_whipsaw": true,
+      "S3_proxy_risk_adj": true,
+      "G0": true,
+      "throttle_only": true,
+      "r2macro_switches_per_yr": 13.267549668874173,
+      "metrics": {
+        "primary": {
+          "span": [
+            "2007-01-03",
+            "2018-12-31"
+          ],
+          "on_pct": 7.152317880794702,
+          "active_sessions": 216,
+          "switches_per_yr": 10.43046357615894,
+          "episodes": 63,
+          "avg_episode": 3.4285714285714284,
+          "overlay_ret_pa_pct": -0.24116373336758729,
+          "proxy_sharpe": 0.5362195828051762,
+          "proxy_sharpe_base": 0.4458907794329238,
+          "proxy_dsharpe": 0.09032880337225241,
+          "proxy_maxdd_pct": -26.30292690470174,
+          "proxy_maxdd_base_pct": -31.529117552605857,
+          "proxy_calmar": 0.14662153670455422,
+          "proxy_calmar_base": 0.12433475321986154,
+          "fwd5_w_pct": 0.3050917267607515,
+          "fwd5_off_pct": 0.15052042025104126,
+          "fwd10_w_pct": 0.16672735385369833,
+          "fwd10_off_pct": 0.3346621862250801,
+          "fwd20_w_pct": 0.37973697056758093,
+          "fwd20_off_pct": 0.6870544784497322,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 3,
+              "exit_lag_sessions": 3
+            },
+            "2009-03-09": {
+              "post15_active": 1,
+              "exit_lag_sessions": 2
+            },
+            "2010-07-02": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            },
+            "2011-10-03": {
+              "post15_active": 2,
+              "exit_lag_sessions": 3
+            },
+            "2015-08-25": {
+              "post15_active": 6,
+              "exit_lag_sessions": 7
+            },
+            "2016-02-11": {
+              "post15_active": 1,
+              "exit_lag_sessions": 0
+            },
+            "2018-02-08": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            }
+          },
+          "episodes_pre2019": {
+            "GFC 2008-09": {
+              "overlay_pct_equity": 10.57589432804145,
+              "hedged_sessions": 55,
+              "spy_ret_pct": -38.32527083424011
+            },
+            "2010 flash": {
+              "overlay_pct_equity": -2.0307961928248366,
+              "hedged_sessions": 4,
+              "spy_ret_pct": -6.95983730759383
+            },
+            "2011 downgrade": {
+              "overlay_pct_equity": -1.451419744149312,
+              "hedged_sessions": 32,
+              "spy_ret_pct": -8.81556899207201
+            },
+            "2015 Aug": {
+              "overlay_pct_equity": 0.7345527254932361,
+              "hedged_sessions": 12,
+              "spy_ret_pct": -7.48950842524475
+            },
+            "2016 Jan-Feb": {
+              "overlay_pct_equity": -1.1063728947816756,
+              "hedged_sessions": 6,
+              "spy_ret_pct": -5.568704514250666
+            },
+            "2018 Feb": {
+              "overlay_pct_equity": 1.0742821627312715,
+              "hedged_sessions": 5,
+              "spy_ret_pct": -6.797931921288535
+            },
+            "2018 Q4": {
+              "overlay_pct_equity": 2.3934656790536875,
+              "hedged_sessions": 24,
+              "spy_ret_pct": -14.011173204683347
+            }
+          }
+        },
+        "fallback_proxy_curve": {
+          "span": [
+            "2007-01-03",
+            "2018-12-31"
+          ],
+          "on_pct": 10.529801324503312,
+          "active_sessions": 318,
+          "switches_per_yr": 12.766887417218543,
+          "episodes": 77,
+          "avg_episode": 4.12987012987013,
+          "overlay_ret_pa_pct": -0.704026869489014,
+          "proxy_sharpe": 0.4859655705482981,
+          "proxy_sharpe_base": 0.4458907794329238,
+          "proxy_dsharpe": 0.040074791115374264,
+          "proxy_maxdd_pct": -27.706619114409836,
+          "proxy_maxdd_base_pct": -31.529117552605857,
+          "proxy_calmar": 0.1223514749134028,
+          "proxy_calmar_base": 0.12433475321986154,
+          "fwd5_w_pct": 0.33479147941259046,
+          "fwd5_off_pct": 0.14124495916887392,
+          "fwd10_w_pct": 0.4816908534041471,
+          "fwd10_off_pct": 0.3050369679452768,
+          "fwd20_w_pct": 0.5399650139671425,
+          "fwd20_off_pct": 0.6803440207651019,
+          "post_trough": {
+            "2008-11-20": {
+              "post15_active": 3,
+              "exit_lag_sessions": 3
+            },
+            "2009-03-09": {
+              "post15_active": 2,
+              "exit_lag_sessions": 2
+            },
+            "2010-07-02": {
+              "post15_active": 1,
+              "exit_lag_sessions": 2
+            },
+            "2011-10-03": {
+              "post15_active": 2,
+              "exit_lag_sessions": 3
+            },
+            "2015-08-25": {
+              "post15_active": 6,
+              "exit_lag_sessions": 7
+            },
+            "2016-02-11": {
+              "post15_active": 2,
+              "exit_lag_sessions": 3
+            },
+            "2018-02-08": {
+              "post15_active": 0,
+              "exit_lag_sessions": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "runtime_sec": 106.3
+}

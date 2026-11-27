@@ -1,0 +1,3 @@
+[21:41:21] === section holdout ===
+[21:41:22] daily bars: 98 tickers, last session 2026-10-30 (lock 2026-10-30); VIX to 2026-10-30
+[21:44:25] HOLDOUT: chosen=G1_cjmgate_eq50 G2=False promoted=False (183s) -> /home/claude/Project_Trident/version_3/outputs/research/v3b_regime/holdout_done.json

@@ -1,0 +1,336 @@
+{
+  "started": "2026-11-21 20:19:03 Pacific Standard Time",
+  "finished": "2026-11-21 20:21:12 Pacific Standard Time",
+  "script_sha16": "626b92f0276c4234",
+  "G3": {
+    "2024-2026": {
+      "base": {
+        "sharpe": true,
+        "sortino": true,
+        "calmar": true,
+        "pnl": false,
+        "maxdd": true,
+        "maxdd_usd": true
+      },
+      "stress_20_100": {
+        "sharpe": true,
+        "sortino": false,
+        "calmar": true,
+        "pnl": false,
+        "maxdd": true,
+        "maxdd_usd": true
+      },
+      "pos_30_300": true
+    },
+    "2021-2026": {
+      "base": {
+        "sharpe": true,
+        "sortino": true,
+        "calmar": false,
+        "pnl": false,
+        "maxdd": true,
+        "maxdd_usd": true
+      },
+      "stress_20_100": {
+        "sharpe": true,
+        "sortino": false,
+        "calmar": false,
+        "pnl": false,
+        "maxdd": false,
+        "maxdd_usd": true
+      },
+      "pos_30_300": true
+    },
+    "2019-2026": {
+      "base": {
+        "sharpe": false,
+        "sortino": false,
+        "calmar": false,
+        "pnl": false,
+        "maxdd": true,
+        "maxdd_usd": true
+      },
+      "stress_20_100": {
+        "sharpe": false,
+        "sortino": false,
+        "calmar": false,
+        "pnl": false,
+        "maxdd": true,
+        "maxdd_usd": true
+      },
+      "pos_30_300": true
+    },
+    "bull_years": {
+      "2024": false,
+      "2025": false,
+      "2026": true
+    },
+    "pass": false
+  },
+  "diagnostics_holdout": {
+    "R2_active_bear_overlay": {
+      "switches_total": 14,
+      "switches_per_yr": 4.962025316455696,
+      "tv_per_yr": 2.481012658227848,
+      "episodes": 7,
+      "hedged_days": 25,
+      "avg_episode_days": 3.5714285714285716,
+      "overlay_pnl": -861.0092334391934,
+      "overlay_cost": 554.437616556392,
+      "overlay_borrow": 77.19304798068059,
+      "mean_h_all_days": 0.017580872011251757,
+      "mean_short_gross": 0.017581955444697647,
+      "bear_rec_days": 30,
+      "bear_rec_short_days": 0,
+      "bear_rec_short_pct": 0.0,
+      "vbottom_15d": "2025-04-08:4/15",
+      "timing_null": {
+        "h_const": 0.017580872011251757,
+        "sharpe": 1.7504874816238039,
+        "calmar": 2.5897569996307968,
+        "pnl": 78365.11909439493,
+        "maxdd": -8.776228996918057
+      }
+    },
+    "R3_active_bear_beta_hedge": {
+      "switches_total": 14,
+      "switches_per_yr": 4.962025316455696,
+      "tv_per_yr": 4.962025316455696,
+      "episodes": 7,
+      "hedged_days": 21,
+      "avg_episode_days": 3.0,
+      "overlay_pnl": -3704.6175640636693,
+      "overlay_cost": 254.6738018959817,
+      "overlay_borrow": 40.52684685129107,
+      "mean_h_all_days": 0.035161744022503515,
+      "mean_short_gross": 0.009967125910016179,
+      "bear_rec_days": 30,
+      "bear_rec_short_days": 0,
+      "bear_rec_short_pct": 0.0,
+      "vbottom_15d": "2025-04-08:4/15",
+      "timing_null": {
+        "h_const": 0.035161744022503515,
+        "sharpe": 1.7520621179104543,
+        "calmar": 2.5454929315743486,
+        "pnl": 76249.1954975714,
+        "maxdd": -8.725630391861596
+      }
+    },
+    "M1a_hmm2_eq50": {
+      "switches_total": 34,
+      "switches_per_yr": 12.050632911392404,
+      "tv_per_yr": 6.025316455696202,
+      "episodes": 17,
+      "hedged_days": 231,
+      "avg_episode_days": 13.588235294117647,
+      "overlay_pnl": -23800.74177069363,
+      "overlay_cost": 1204.5092405268879,
+      "overlay_borrow": 591.4603751655656,
+      "mean_h_all_days": 0.16244725738396623,
+      "mean_short_gross": 0.16161391715970871,
+      "bear_rec_days": 30,
+      "bear_rec_short_days": 30,
+      "bear_rec_short_pct": 100.0,
+      "vbottom_15d": "2025-04-08:15/15",
+      "timing_null": {
+        "h_const": 0.16244725738396623,
+        "sharpe": 1.57579845756695,
+        "calmar": 2.5172667171048064,
+        "pnl": 60141.14249430975,
+        "maxdd": -7.204241725130685
+      }
+    },
+    "M1b_hmm2_bh100": {
+      "switches_total": 34,
+      "switches_per_yr": 12.050632911392404,
+      "tv_per_yr": 12.050632911392404,
+      "episodes": 20,
+      "hedged_days": 194,
+      "avg_episode_days": 9.7,
+      "overlay_pnl": -24469.27122803784,
+      "overlay_cost": 1227.8162492611941,
+      "overlay_borrow": 409.42363577259044,
+      "mean_h_all_days": 0.32489451476793246,
+      "mean_short_gross": 0.1209834559599905,
+      "bear_rec_days": 30,
+      "bear_rec_short_days": 30,
+      "bear_rec_short_pct": 100.0,
+      "vbottom_15d": "2025-04-08:15/15",
+      "timing_null": {
+        "h_const": 0.32489451476793246,
+        "sharpe": 1.5454133758934854,
+        "calmar": 2.0906053407660425,
+        "pnl": 47411.57789931711,
+        "maxdd": -7.042072659952929
+      }
+    },
+    "M2a_hmm3_eq50": {
+      "switches_total": 44,
+      "switches_per_yr": 15.594936708860759,
+      "tv_per_yr": 7.7974683544303796,
+      "episodes": 22,
+      "hedged_days": 148,
+      "avg_episode_days": 6.7272727272727275,
+      "overlay_pnl": -13093.469932474365,
+      "overlay_cost": 1617.3594296403355,
+      "overlay_borrow": 398.8981409702376,
+      "mean_h_all_days": 0.10407876230661041,
+      "mean_short_gross": 0.10308142238931342,
+      "bear_rec_days": 30,
+      "bear_rec_short_days": 25,
+      "bear_rec_short_pct": 83.33333333333333,
+      "vbottom_15d": "2025-04-08:15/15",
+      "timing_null": {
+        "h_const": 0.10407876230661041,
+        "sharpe": 1.650412835054697,
+        "calmar": 2.511542281897229,
+        "pnl": 66700.83774502994,
+        "maxdd": -7.893749807419159
+      }
+    },
+    "M2b_hmm3_bh100": {
+      "switches_total": 44,
+      "switches_per_yr": 15.594936708860759,
+      "tv_per_yr": 15.594936708860759,
+      "episodes": 20,
+      "hedged_days": 114,
+      "avg_episode_days": 5.7,
+      "overlay_pnl": -16450.435268055513,
+      "overlay_cost": 929.6006288712352,
+      "overlay_borrow": 223.10519399363014,
+      "mean_h_all_days": 0.20815752461322082,
+      "mean_short_gross": 0.06011020515784957,
+      "bear_rec_days": 30,
+      "bear_rec_short_days": 25,
+      "bear_rec_short_pct": 83.33333333333333,
+      "vbottom_15d": "2025-04-08:15/15",
+      "timing_null": {
+        "h_const": 0.20815752461322082,
+        "sharpe": 1.6551040602762874,
+        "calmar": 2.4015960751097793,
+        "pnl": 58697.73210091563,
+        "maxdd": -7.393848975727682
+      }
+    },
+    "M3a_jm2_eq50": {
+      "switches_total": 4,
+      "switches_per_yr": 1.4177215189873418,
+      "tv_per_yr": 0.7088607594936709,
+      "episodes": 2,
+      "hedged_days": 71,
+      "avg_episode_days": 35.5,
+      "overlay_pnl": -6084.784522079401,
+      "overlay_cost": 153.33844289529634,
+      "overlay_borrow": 197.93704323007705,
+      "mean_h_all_days": 0.04992967651195499,
+      "mean_short_gross": 0.05004199677488272,
+      "bear_rec_days": 30,
+      "bear_rec_short_days": 17,
+      "bear_rec_short_pct": 56.666666666666664,
+      "vbottom_15d": "2025-04-08:15/15",
+      "timing_null": {
+        "h_const": 0.04992967651195499,
+        "sharpe": 1.7063321384043553,
+        "calmar": 2.5197053878705455,
+        "pnl": 73064.09507754902,
+        "maxdd": -8.50288425464673
+      }
+    },
+    "M3b_jm3_eq50": {
+      "switches_total": 2,
+      "switches_per_yr": 0.7088607594936709,
+      "tv_per_yr": 0.35443037974683544,
+      "episodes": 1,
+      "hedged_days": 43,
+      "avg_episode_days": 43.0,
+      "overlay_pnl": -4907.6427422585975,
+      "overlay_cost": 90.09676607116481,
+      "overlay_borrow": 122.39079060793162,
+      "mean_h_all_days": 0.030239099859353025,
+      "mean_short_gross": 0.030376397512490903,
+      "bear_rec_days": 30,
+      "bear_rec_short_days": 18,
+      "bear_rec_short_pct": 60.0,
+      "vbottom_15d": "2025-04-08:15/15",
+      "timing_null": {
+        "h_const": 0.030239099859353025,
+        "sharpe": 1.7367878007684299,
+        "calmar": 2.5746831486609216,
+        "pnl": 76640.89978975357,
+        "maxdd": -8.664013689518715
+      }
+    },
+    "M3c_jm3_bh100": {
+      "switches_total": 2,
+      "switches_per_yr": 0.7088607594936709,
+      "tv_per_yr": 0.7088607594936709,
+      "episodes": 1,
+      "hedged_days": 43,
+      "avg_episode_days": 43.0,
+      "overlay_pnl": -10022.156690152406,
+      "overlay_cost": 254.51687451270266,
+      "overlay_borrow": 142.8551877965586,
+      "mean_h_all_days": 0.06047819971870605,
+      "mean_short_gross": 0.03620856404165841,
+      "bear_rec_days": 30,
+      "bear_rec_short_days": 18,
+      "bear_rec_short_pct": 60.0,
+      "vbottom_15d": "2025-04-08:15/15",
+      "timing_null": {
+        "h_const": 0.06047819971870605,
+        "sharpe": 1.7392072271020125,
+        "calmar": 2.5374733210703897,
+        "pnl": 73475.89029585876,
+        "maxdd": -8.483612960126974
+      }
+    },
+    "M4a_cjm3_eq50": {
+      "switches_total": 4,
+      "switches_per_yr": 1.4177215189873418,
+      "tv_per_yr": 0.7088607594936709,
+      "episodes": 2,
+      "hedged_days": 52,
+      "avg_episode_days": 26.0,
+      "overlay_pnl": -6846.6024327531595,
+      "overlay_cost": 144.81653317100856,
+      "overlay_borrow": 135.62300188414972,
+      "mean_h_all_days": 0.03572433192686357,
+      "mean_short_gross": 0.035858594608124704,
+      "bear_rec_days": 30,
+      "bear_rec_short_days": 20,
+      "bear_rec_short_pct": 66.66666666666667,
+      "vbottom_15d": "2025-04-08:15/15",
+      "timing_null": {
+        "h_const": 0.03572433192686357,
+        "sharpe": 1.7306318708311077,
+        "calmar": 2.568043289341973,
+        "pnl": 75893.73809107507,
+        "maxdd": -8.615018513196526
+      }
+    },
+    "M4b_cjm3_bh100": {
+      "switches_total": 4,
+      "switches_per_yr": 1.4177215189873418,
+      "tv_per_yr": 1.4177215189873418,
+      "episodes": 2,
+      "hedged_days": 51,
+      "avg_episode_days": 25.5,
+      "overlay_pnl": -13377.34508664876,
+      "overlay_cost": 326.5811477793876,
+      "overlay_borrow": 151.1475815200992,
+      "mean_h_all_days": 0.07144866385372714,
+      "mean_short_gross": 0.04141863612600177,
+      "bear_rec_days": 30,
+      "bear_rec_short_days": 20,
+      "bear_rec_short_pct": 66.66666666666667,
+      "vbottom_15d": "2025-04-08:15/15",
+      "timing_null": {
+        "h_const": 0.07144866385372714,
+        "sharpe": 1.7328040429935707,
+        "calmar": 2.5101391880532717,
+        "pnl": 72253.96262055481,
+        "maxdd": -8.455023807537417
+      }
+    }
+  }
+}

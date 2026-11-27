@@ -1,0 +1,9 @@
+[21:26:18] === section discovery ===
+[21:26:19] daily bars: 98 tickers, last session 2023-12-29 (lock 2023-12-29); VIX to 2023-12-29
+[21:28:36]   V1_tsgate_eq50       Sh 0.70 Cal 0.46 DD -18.9% P&L $+51,109 | perm p 0.016 | G0 False G1 False | failed ['G0_macro_screen', 'replication', 'beat_R2']
+[21:30:32]   V2_tssoft_eq50       Sh 0.74 Cal 0.47 DD -19.5% P&L $+54,410 | perm p 0.002 | G0 False G1 False | failed ['G0_macro_screen', 'replication', 'beat_R2']
+[21:34:42]   A1_ajm_vel_eq50      Sh 0.55 Cal 0.30 DD -20.3% P&L $+34,397 | perm p 0.427 | G0 False G1 False | failed ['G0_macro_screen', 'vs_L0_base', 'vs_L0_stress', 'replication', 'plateau', 'timing_null', 'perm_null', 'beat_R2', 'bull_years']
+[21:36:32]   S1_logit_eq50        Sh 0.59 Cal 0.27 DD -24.5% P&L $+37,691 | perm p 0.210 | G0 False G1 False | failed ['G0_macro_screen', 'vs_L0_base', 'vs_L0_stress', 'replication', 'plateau', 'perm_null', 'beat_R2', 'bull_years']
+[21:39:43]   G1_cjmgate_eq50      Sh 0.74 Cal 0.42 DD -20.4% P&L $+50,184 | perm p 0.010 | G0 False G1 False | failed ['G0_macro_screen', 'replication', 'beat_R2', 'bull_years']
+[21:40:59]   T1_tsgate_throttle   Sh 0.57 Cal 0.24 DD -29.7% P&L $+40,745 | perm p 0.631 | G0 True G1 False | failed ['vs_L0_base', 'vs_L0_stress', 'replication', 'plateau', 'timing_null', 'perm_null', 'beat_R2', 'activity']
+[21:40:59] FROZEN: status=best_attempt_not_promoted chosen=G1_cjmgate_eq50 eligible=[] (881s) -> /home/claude/Project_Trident/version_3/outputs/research/v3b_regime/freeze.json

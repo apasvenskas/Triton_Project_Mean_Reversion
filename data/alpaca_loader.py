@@ -250,7 +250,11 @@ class AlpacaLoader:
     def __init__(self, api_key: Optional[str], secret_key: Optional[str], cache_dir: Path,
                  feed: str = "sip", adjustment: str = "all", offline: bool = False,
                  intraday_minutes: int = 30, max_retries: int = 4, chunk_days: int = 180,
-                 fmp_key: Optional[str] = None, alpaca_daily_start: str = ALPACA_DAILY_HISTORY_START) -> None:
+                 fmp_key: Optional[str] = None, alpaca_daily_start: str = ALPACA_DAILY_HISTORY_START,
+                 read_dirs: Optional[Iterable] = None) -> None:
+        # v2: `cache_dir` is the only directory ever written; `read_dirs` (e.g. the shared v1 cache) are read-only
+        # fallbacks for files the writable dir does not hold. Nothing is ever written into a read dir.
+        self.read_dirs = [Path(d) for d in (read_dirs or []) if Path(d).resolve() != Path(cache_dir).resolve()]
         self.fmp_key = fmp_key                                       # pre-2016 daily fallback (extended history only)
         self.alpaca_daily_start = pd.Timestamp(alpaca_daily_start)
         self.api_key = api_key
@@ -265,7 +269,16 @@ class AlpacaLoader:
         self.chunk_days = chunk_days
         self._client = None
         self._manifest_path = self.cache_dir / "_manifest.json"
-        self._manifest = self._read_manifest()
+        self._own_manifest = self._read_manifest()
+        self._manifest = {}
+        for d in reversed(self.read_dirs):          # read-only manifests first; the writable dir's entries win
+            mp = d / "_manifest.json"
+            if mp.is_file():
+                try:
+                    self._manifest.update(json.loads(mp.read_text()))
+                except Exception as e:
+                    logger.warning("read-only cache manifest %s unreadable (%s); ignoring it", mp, e)
+        self._manifest.update(self._own_manifest)
 
     # ---------------- manifest ----------------
     def _read_manifest(self) -> dict:
@@ -278,7 +291,7 @@ class AlpacaLoader:
 
     def _write_manifest(self) -> None:
         tmp = self._manifest_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self._manifest, indent=1, sort_keys=True))
+        tmp.write_text(json.dumps(self._own_manifest, indent=1, sort_keys=True))
         tmp.replace(self._manifest_path)
 
     # ---------------- client ----------------
@@ -349,7 +362,20 @@ class AlpacaLoader:
 
     # ---------------- cache I/O ----------------
     def _cache_path(self, symbol: str, timeframe: str, cache_tag: Optional[str] = None) -> Path:
+        """The WRITABLE cache file (version_2/data/cache in v2)."""
         return self.cache_dir / f"{symbol.upper()}_{timeframe}{'_' + cache_tag if cache_tag else ''}.parquet"
+
+    def _read_path(self, symbol: str, timeframe: str, cache_tag: Optional[str] = None) -> Path:
+        """Where the cached file is READ from: the writable dir if it holds it, else the first read-only dir that does
+        (falls back to the writable path, which then simply does not exist)."""
+        own = self._cache_path(symbol, timeframe, cache_tag)
+        if own.is_file():
+            return own
+        for d in self.read_dirs:
+            p = d / own.name
+            if p.is_file():
+                return p
+        return own
 
     @staticmethod
     def _read_parquet(path: Path, timeframe: str) -> pd.DataFrame:
@@ -381,6 +407,7 @@ class AlpacaLoader:
             "covered_start": cov_s.isoformat(), "covered_end": cov_e.isoformat(),
             "rows": int(len(df)), "updated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
+        self._own_manifest[key] = self._manifest[key]
         self._write_manifest()
 
     # ---------------- public API ----------------
@@ -392,14 +419,15 @@ class AlpacaLoader:
             raise ValueError(f"timeframe must be one of {SUPPORTED_TIMEFRAMES}")
         symbol = symbol.upper()
         key = f"{symbol}_{timeframe}" + (f"_{cache_tag}" if cache_tag else "")
-        path = self._cache_path(symbol, timeframe, cache_tag)
+        path = self._cache_path(symbol, timeframe, cache_tag)        # writes go here only
+        rpath = self._read_path(symbol, timeframe, cache_tag)        # reads may come from a read-only dir
         s_utc, e_utc = _session_bounds(start, end)
         now = pd.Timestamp.now(tz="UTC")
         e_req = min(e_utc, now.floor("min") - pd.Timedelta(minutes=16))  # SIP: last 15 min not queryable
         entry = self._manifest.get(key)
 
-        if path.is_file() and not refresh:
-            cached = self._read_parquet(path, timeframe)
+        if rpath.is_file() and not refresh:
+            cached = self._read_parquet(rpath, timeframe)
             if self.offline:
                 return self._slice(cached, timeframe, s_utc, e_utc)
             if entry and entry.get("feed") == self.feed and entry.get("adjustment") == self.adjustment:
@@ -469,6 +497,9 @@ class AlpacaLoader:
     def _older_daily(self, symbol: str, start: pd.Timestamp, end: pd.Timestamp, refresh: bool) -> pd.DataFrame:
         """Daily bars from before Alpaca's history: user CSV, then the cached / fetched FMP segment."""
         csv = self.cache_dir / "ext_daily" / f"{symbol}.csv"
+        for d in self.read_dirs:
+            if not csv.is_file() and (d / "ext_daily" / f"{symbol}.csv").is_file():
+                csv = d / "ext_daily" / f"{symbol}.csv"
         if csv.is_file():
             try:
                 df = normalize_daily_ohlcv(pd.read_csv(csv))
@@ -477,10 +508,11 @@ class AlpacaLoader:
             except Exception as e:
                 logger.warning("[%s] could not read %s: %s", symbol, csv, e)
         path = self._cache_path(symbol, "1D", PRE_TAG)
+        rpath = self._read_path(symbol, "1D", PRE_TAG)
         key = f"{symbol}_1D_{PRE_TAG}"
         entry = self._manifest.get(key)
-        if path.is_file() and not refresh:
-            cached = self._read_parquet(path, "1D")
+        if rpath.is_file() and not refresh:
+            cached = self._read_parquet(rpath, "1D")
             covered = entry is not None and pd.Timestamp(entry["covered_start"]).tz_localize(None) <= start
             if self.offline or covered or not self.fmp_key:
                 return cached.loc[(cached.index >= start) & (cached.index <= end)]
@@ -502,13 +534,13 @@ class AlpacaLoader:
         start_ts, end_ts = pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize()
         a_start = max(start_ts, self.alpaca_daily_start)
         df = pd.DataFrame(columns=BAR_COLUMNS)
-        ext_cached = self._cache_path(symbol, "1D", EXT_TAG).is_file()
+        ext_cached = self._read_path(symbol, "1D", EXT_TAG).is_file()
         if a_start <= end_ts and (ext_cached or not self.offline):
             try:
                 df = self.get_bars(symbol, "1D", a_start, end_ts, refresh=refresh, cache_tag=EXT_TAG)
             except Exception as e:
                 logger.warning("[%s] extended daily history unavailable from Alpaca (%s)", symbol, e)
-        std = self._cache_path(symbol, "1D")
+        std = self._read_path(symbol, "1D")
         if std.is_file():       # standard cache, read-only: fills in when Alpaca is unreachable (offline, no keys)
             cached = self._read_parquet(std, "1D")
             cached = cached.loc[(cached.index >= start_ts) & (cached.index <= end_ts)]
@@ -560,22 +592,24 @@ FMP_VIX_URL = "https://financialmodelingprep.com/api/v3/historical-price-full/%5
 
 
 def load_vix_daily(cache_path: Path, fred_key: Optional[str] = None,
-                   fmp_key: Optional[str] = None, refresh: bool = False) -> pd.DataFrame:
-    """Load daily VIX close and 20-day rolling Z-score from cache or fetch from CBOE / FRED / FMP."""
+                   fmp_key: Optional[str] = None, refresh: bool = False,
+                   read_fallback: Optional[Path] = None) -> pd.DataFrame:
+    """Load daily VIX close and 20-day rolling Z-score from cache or fetch from CBOE / FRED / FMP.
+    v2: `cache_path` is the writable file; `read_fallback` (the shared v1 file) is read when it does not exist."""
     import io
     import requests
 
     cache_path = Path(cache_path)
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-    if cache_path.is_file() and not refresh:
+    src = cache_path if (cache_path.is_file() or read_fallback is None) else Path(read_fallback)
+    if src.is_file() and not refresh:
         try:
-            df = pd.read_parquet(cache_path)
+            df = pd.read_parquet(src)
             idx = pd.DatetimeIndex(pd.to_datetime(df.index))
             if idx.tz is not None:
                 idx = idx.tz_convert(TZ_ET).tz_localize(None)
             df.index = idx.normalize()
             df.index.name = "date"
-            logger.info("loaded %d daily VIX records from %s", len(df), cache_path)
+            logger.info("loaded %d daily VIX records from %s", len(df), src)
             return df.sort_index()
         except Exception as e:
             logger.warning("failed to read VIX cache (%s); refetching", e)
@@ -650,6 +684,7 @@ def load_vix_daily(cache_path: Path, fred_key: Optional[str] = None,
     vix_df["vix_zscore_20d"] = ((vix_df["vix_close"] - mu_20) / sd_20).fillna(0.0)
     vix_df.index.name = "date"
 
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = cache_path.with_suffix(".tmp")
     vix_df.to_parquet(tmp)
     tmp.replace(cache_path)

@@ -1,0 +1,7 @@
+{
+  "where": "this machine's Linux workspace VM, Python 3.10.12 + pytest 9.2.0 (the VM cannot launch C:\\Users\\apasv\\anaconda3\\python.exe)",
+  "passed": 222,
+  "failed": 0,
+  "detail": "215 fast in one run (-m 'not slow') + 7 slow run one by one; 17 of them are new v3b tests",
+  "ran_utc": "2026-11-22T05:57:25Z"
+}

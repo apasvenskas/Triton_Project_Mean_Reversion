@@ -1,0 +1,10 @@
+{
+  "source": "yfinance_spliced",
+  "start": "2007-01-03",
+  "end": "2026-10-30",
+  "rows": 4989,
+  "spy_d1_start": "2018-10-29",
+  "has_vix3m": true,
+  "has_vix6m": true,
+  "has_vix9d": true
+}

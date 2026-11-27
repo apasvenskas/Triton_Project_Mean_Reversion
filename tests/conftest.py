@@ -1,4 +1,4 @@
-"""Shared fixtures: deterministic synthetic bars (no cache, no network) + optional access to the real cache."""
+"""Shared fixtures (v2): deterministic synthetic bars (no cache, no network) + optional read-only access to the real cache."""
 import os
 import sys
 from pathlib import Path
@@ -95,10 +95,12 @@ def sector_hourly(sector_daily):
 
 
 def cache_available(*names) -> bool:
-    return all((config.DATA_CACHE_DIR / n).is_file() for n in names)
+    """v2: a cache file counts if version_2/data/cache or the shared (read-only) v1 cache holds it."""
+    return all(config.read_cache_path(n).is_file() for n in names)
 
 
 def load_cached(symbol, timeframe):
     from data.alpaca_loader import AlpacaLoader
-    loader = AlpacaLoader(None, None, cache_dir=config.DATA_CACHE_DIR, offline=True)
+    loader = AlpacaLoader(None, None, cache_dir=config.DATA_CACHE_DIR, offline=True,
+                          read_dirs=config.READ_ONLY_CACHE_DIRS)
     return loader.get_bars(symbol, timeframe, "2000-01-01", config.END_DATE)

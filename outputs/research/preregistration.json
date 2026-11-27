@@ -1,0 +1,346 @@
+{
+  "title": "Project Trident v2 - long + short architecture, pre-registration",
+  "note": "Written before any discovery statistic of H1-H4 is computed; never edited afterwards.",
+  "data": "offline cache only (85 surviving large caps + SPY + 12 sector ETFs, 1D 2018-10 -> 2026-10, VIX). No API key visible to this run and the Alpaca / FMP / FRED hosts are unreachable from both execution environments, so no untouched 2016-2018 window and no point-in-time ex-85 universe can be built here.",
+  "windows": {
+    "design": "2019-01-02 -> 2023-12-29, bars truncated at 2023-12-29 (sub-windows 2019-20 and 2021-23)",
+    "holdout": "2024-01-02 -> 2026-10-30, evaluated ONCE after freeze.json",
+    "also_reported": "2021-01-04 -> 2026-10-30 and 2019-01-02 -> 2026-10-30 (full data), every calendar year"
+  },
+  "transparency": "The 85-stock 2024-2026 window was already visible in v1 reports (long signals selected by a screen that saw 2019-2026; S05 / H2t shorts and the SEC_bar1 crowding cap were already run on it). The designer of this study also has general knowledge of the 2024-2026 market path. Therefore the holdout is a one-shot confirmation with plateau, sub-window replication and per-year checks, not a pristine out-of-sample test.",
+  "long_book": {
+    "L0": "confluence_v1 unchanged (gap_pead + panic_hammer, SL 2.0 / TP 3.0 ATR / 20d, 10 concurrent, 2 per sector, 1%/R, T-bill idle, 2x gross cap, 10 bps RT)",
+    "L1": "L0 + at most 1 new entry per sector bucket per bar (crowding_cap SEC_bar1)",
+    "primary": "every candidate is added to L0 so the short-side contribution is isolated",
+    "L1_rule": "L1 replaces L0 in the frozen book only if L1 + selected shorts beats L0 + selected shorts on 2019-2023 Sharpe, Sortino, Calmar, MaxDD % and P&L AND no calendar year 2019-2023 trails by more than 1.0 pp (v1 crowding_cap C3 year rule, design years only)"
+  },
+  "excluded_mechanisms": {
+    "naked single-stock shorts": "v1 short_alpha_lab exhausted 12 single-stock variants; on the 85 2026 survivors survivorship works against shorts and its size cannot be separated from alpha",
+    "cross-sectional single-stock L/S": "both legs are survivors, but survivorship biases long-horizon relative returns toward reversal (laggards that are 2026 mega caps must have recovered), so any reversal / momentum spread on this list is confounded",
+    "1H intraday shorts": "1H bars start 2020-07 (no 2019-20 sub-window); v1 1H z-score shorts had zero lift"
+  },
+  "candidates": {
+    "H1_ph_pair": {
+      "class": "hedge structure",
+      "spec": {
+        "kind": "ph_pair",
+        "hedge": "sector",
+        "ratio_mode": "beta",
+        "ratio_clip": [
+          0.5,
+          1.5
+        ],
+        "ratio_scale": 1.0
+      },
+      "mechanism": "every panic_hammer long is paired with a short in its sector ETF, notional = clip(rolling 60d sector beta at the signal, 0.5, 1.5) x the long's entry notional; the hedge opens with the long (MOO) and is covered market-on-close on the session the long exits; long barriers unchanged; the pair is gross-capped as one unit",
+      "why": "panic_hammer fires only in market stress (SPY 5d <= -4%); its crash losses (2020-02-28: 9 of 10 stopped out) are market beta, while its edge claim is the stock's washout relative to its sector (v1 sector-hedged h10 excess > 0 in 2019-20, 2021-23)"
+    },
+    "H2_beta_overlay": {
+      "class": "hedge structure",
+      "spec": {
+        "kind": "beta_overlay",
+        "trend_sma": 100,
+        "trend_ramp": 0.05,
+        "vol_short": 20,
+        "vol_long": 120,
+        "vol_ramp": 1.0,
+        "breadth_sma": 50,
+        "breadth_hi": 0.5,
+        "breadth_ramp": 0.3,
+        "h_max": 1.0,
+        "band": 0.01,
+        "max_frac_equity": 1.0
+      },
+      "mechanism": "daily SPY short = h_s x sum(beta_i x long notional_i) of the open longs not pair-hedged, h_s = h_max x mean(trend, vol, breadth scores) from closes <= s-1: trend = ramp(1 - SPY/SMA100, 0 -> 5%), vol = ramp(RV20/RV120, 1 -> 2), breadth = ramp(0.50 - share of the 85 stocks above SMA50, 0 -> 0.30); beta_i = 60d SPY beta through s-1, clip [0.25, 2.5]; rebalance at the open when the change exceeds 1% of equity; capped at 1x equity and by the gross cap",
+      "why": "volatility clustering + trend persistence: the market factor's conditional Sharpe is lowest in high-vol downtrends, so hedging the long book's beta there (only) should raise risk-adjusted return; smooth ramps, no single-day cliff, ETF instrument (no survivorship, low borrow)"
+    },
+    "H3_etf_fade": {
+      "class": "alpha sleeve",
+      "spec": {
+        "kind": "etf_fade",
+        "trend_sma": 100,
+        "slope_lookback": 20,
+        "rsi_period": 2,
+        "rsi_min": 90.0,
+        "sl_atr": 1.5,
+        "tp_atr": 2.0,
+        "vertical_days": 5,
+        "gap_exit_atr": 1.0,
+        "max_concurrent": 4
+      },
+      "sim": {
+        "risk_pct_short": 0.005,
+        "max_short_gross": 1.0
+      },
+      "mechanism": "short SPY / sector ETF at the next open when close < SMA100, SMA100 below its value 20 sessions earlier and Wilder RSI(2) >= 90; SL 1.5 ATR, TP 2.0 ATR, 5 sessions, gap circuit breaker 1.0 ATR (adverse open vs prior close); 0.5%/R; <= 4 concurrent; short gross <= 1x equity",
+      "why": "short-horizon reversal inside a long-horizon downtrend (bear-market rallies fade); only active in downtrends, so no bull-year drift drag; asymmetric short geometry with squeeze protection"
+    },
+    "H4_sector_mom": {
+      "class": "alpha sleeve",
+      "spec": {
+        "kind": "sector_mom",
+        "lookback": 63,
+        "skip": 5,
+        "k": 3,
+        "notional_per_side": 0.24
+      },
+      "mechanism": "at each month-end close rank the 12 sector ETFs on close[t-5]/close[t-63]-1; long the top 3 / short the bottom 3 at the next open, 8% of equity each (dollar-neutral, 48% gross); legs held while selected",
+      "why": "industry momentum; both legs are ETFs, so secular drift and survivorship cancel"
+    }
+  },
+  "neighbours": {
+    "H1_ph_pair": {
+      "N1a_ratio_x0.5": {
+        "kind": "ph_pair",
+        "hedge": "sector",
+        "ratio_mode": "beta",
+        "ratio_clip": [
+          0.5,
+          1.5
+        ],
+        "ratio_scale": 0.5
+      },
+      "N1b_spy_ratio1": {
+        "kind": "ph_pair",
+        "hedge": "spy",
+        "ratio_mode": "fixed",
+        "ratio_clip": [
+          0.5,
+          1.5
+        ],
+        "ratio_scale": 1.0,
+        "fixed_ratio": 1.0
+      },
+      "N1c_sector_ratio1": {
+        "kind": "ph_pair",
+        "hedge": "sector",
+        "ratio_mode": "fixed",
+        "ratio_clip": [
+          0.5,
+          1.5
+        ],
+        "ratio_scale": 1.0,
+        "fixed_ratio": 1.0
+      }
+    },
+    "H2_beta_overlay": {
+      "N2a_sma50": {
+        "kind": "beta_overlay",
+        "trend_sma": 50,
+        "trend_ramp": 0.05,
+        "vol_short": 20,
+        "vol_long": 120,
+        "vol_ramp": 1.0,
+        "breadth_sma": 50,
+        "breadth_hi": 0.5,
+        "breadth_ramp": 0.3,
+        "h_max": 1.0,
+        "band": 0.01,
+        "max_frac_equity": 1.0
+      },
+      "N2b_ramps_x2": {
+        "kind": "beta_overlay",
+        "trend_sma": 100,
+        "trend_ramp": 0.1,
+        "vol_short": 20,
+        "vol_long": 120,
+        "vol_ramp": 2.0,
+        "breadth_sma": 50,
+        "breadth_hi": 0.5,
+        "breadth_ramp": 0.6,
+        "h_max": 1.0,
+        "band": 0.01,
+        "max_frac_equity": 1.0
+      },
+      "N2c_hmax0.5": {
+        "kind": "beta_overlay",
+        "trend_sma": 100,
+        "trend_ramp": 0.05,
+        "vol_short": 20,
+        "vol_long": 120,
+        "vol_ramp": 1.0,
+        "breadth_sma": 50,
+        "breadth_hi": 0.5,
+        "breadth_ramp": 0.3,
+        "h_max": 0.5,
+        "band": 0.01,
+        "max_frac_equity": 1.0
+      }
+    },
+    "H3_etf_fade": {
+      "N3a_rsi85": {
+        "kind": "etf_fade",
+        "trend_sma": 100,
+        "slope_lookback": 20,
+        "rsi_period": 2,
+        "rsi_min": 85.0,
+        "sl_atr": 1.5,
+        "tp_atr": 2.0,
+        "vertical_days": 5,
+        "gap_exit_atr": 1.0,
+        "max_concurrent": 4
+      },
+      "N3b_rsi95": {
+        "kind": "etf_fade",
+        "trend_sma": 100,
+        "slope_lookback": 20,
+        "rsi_period": 2,
+        "rsi_min": 95.0,
+        "sl_atr": 1.5,
+        "tp_atr": 2.0,
+        "vertical_days": 5,
+        "gap_exit_atr": 1.0,
+        "max_concurrent": 4
+      },
+      "N3c_sma50": {
+        "kind": "etf_fade",
+        "trend_sma": 50,
+        "slope_lookback": 20,
+        "rsi_period": 2,
+        "rsi_min": 90.0,
+        "sl_atr": 1.5,
+        "tp_atr": 2.0,
+        "vertical_days": 5,
+        "gap_exit_atr": 1.0,
+        "max_concurrent": 4
+      },
+      "N3d_sma200": {
+        "kind": "etf_fade",
+        "trend_sma": 200,
+        "slope_lookback": 20,
+        "rsi_period": 2,
+        "rsi_min": 90.0,
+        "sl_atr": 1.5,
+        "tp_atr": 2.0,
+        "vertical_days": 5,
+        "gap_exit_atr": 1.0,
+        "max_concurrent": 4
+      },
+      "N3e_sl1.0": {
+        "kind": "etf_fade",
+        "trend_sma": 100,
+        "slope_lookback": 20,
+        "rsi_period": 2,
+        "rsi_min": 90.0,
+        "sl_atr": 1.0,
+        "tp_atr": 2.0,
+        "vertical_days": 5,
+        "gap_exit_atr": 1.0,
+        "max_concurrent": 4
+      },
+      "N3f_sl2.0": {
+        "kind": "etf_fade",
+        "trend_sma": 100,
+        "slope_lookback": 20,
+        "rsi_period": 2,
+        "rsi_min": 90.0,
+        "sl_atr": 2.0,
+        "tp_atr": 2.0,
+        "vertical_days": 5,
+        "gap_exit_atr": 1.0,
+        "max_concurrent": 4
+      },
+      "N3g_tp1.5": {
+        "kind": "etf_fade",
+        "trend_sma": 100,
+        "slope_lookback": 20,
+        "rsi_period": 2,
+        "rsi_min": 90.0,
+        "sl_atr": 1.5,
+        "tp_atr": 1.5,
+        "vertical_days": 5,
+        "gap_exit_atr": 1.0,
+        "max_concurrent": 4
+      },
+      "N3h_tp2.5": {
+        "kind": "etf_fade",
+        "trend_sma": 100,
+        "slope_lookback": 20,
+        "rsi_period": 2,
+        "rsi_min": 90.0,
+        "sl_atr": 1.5,
+        "tp_atr": 2.5,
+        "vertical_days": 5,
+        "gap_exit_atr": 1.0,
+        "max_concurrent": 4
+      },
+      "N3i_no_gap_exit": {
+        "kind": "etf_fade",
+        "trend_sma": 100,
+        "slope_lookback": 20,
+        "rsi_period": 2,
+        "rsi_min": 90.0,
+        "sl_atr": 1.5,
+        "tp_atr": 2.0,
+        "vertical_days": 5,
+        "gap_exit_atr": null,
+        "max_concurrent": 4
+      }
+    },
+    "H4_sector_mom": {
+      "N4a_lb126": {
+        "kind": "sector_mom",
+        "lookback": 126,
+        "skip": 5,
+        "k": 3,
+        "notional_per_side": 0.24
+      },
+      "N4b_lb42": {
+        "kind": "sector_mom",
+        "lookback": 42,
+        "skip": 5,
+        "k": 3,
+        "notional_per_side": 0.24
+      },
+      "N4c_k2": {
+        "kind": "sector_mom",
+        "lookback": 63,
+        "skip": 5,
+        "k": 2,
+        "notional_per_side": 0.24
+      },
+      "N4d_k4": {
+        "kind": "sector_mom",
+        "lookback": 63,
+        "skip": 5,
+        "k": 4,
+        "notional_per_side": 0.24
+      }
+    }
+  },
+  "costs": "10 bps RT base on every leg (hedges and overlay included); stress 10 / 20 / 30 bps RT x 100 / 300 bps/yr short borrow accrued daily on open short notional (shares x prior close x rate x calendar days / 365)",
+  "accounting": "short proceeds earn nothing; short notional counts against gross leverage and free capital; T-bill only on positive free capital; margin T-bill + 1.5% on negative free capital",
+  "baselines": "H3: k >= 20 random short entries per trade (>= 60 per symbol x period cell) from the same ETF / period eligible pool, same geometry and costs; week-clustered SE incl. baseline noise. H1: k >= 20 random long entries per pair from the same stock / period pool, same barriers, hedged with the same rule. H2: a constant hedge ratio equal to the dynamic one's 2019-2023 mean (timing null). H4: 200 random 3-vs-3 sector selections per month (ranking null).",
+  "G1_alpha": [
+    "mean net R (H3) / mean monthly gross spread (H4) > 0 in 2019-20 AND 2021-23",
+    "lift vs matched random > 0 in 2019-20 AND 2021-23",
+    "pooled 2019-2023 lift t >= 2.0 and Holm-adjusted one-sided p <= 0.05 over the 2 alpha sleeves",
+    "H3: pooled mean net R at 20 bps RT + 100 bps borrow > 0; n >= 50 pooled and >= 15 per sub-window; SPY-hedged h=5 excess (short sign, sector-ETF trades) > 0 in 2019-20 AND 2021-23",
+    "H4: >= 24 months pooled"
+  ],
+  "G1_hedge": [
+    "added to L0, raises Sharpe AND Calmar AND reduces MaxDD % in 2019-20 AND in 2021-23 (separate sims)",
+    "H1: >= 30 pairs in 2019-2023 and pooled pair mean net R at 20 bps RT + 100 bps borrow > 0",
+    "H2: >= 10 hedge episodes (maximal runs of days with a non-zero overlay) and >= 100 hedged days in 2019-2023; beats the constant-ratio timing null on 2019-2023 Sharpe AND Calmar"
+  ],
+  "G2_portfolio": [
+    "L0 + candidate vs L0 on 2019-2023 (locked) at base AND at 20 bps RT + 100 bps borrow: strictly higher Sharpe, Sortino, Calmar and P&L; strictly smaller MaxDD % and MaxDD $",
+    "bull years 2019 / 2021 / 2023: return >= L0's - 1.0 pp",
+    "plateau: >= ceil(0.75 x n_neighbours) pre-registered neighbours beat L0 on 2019-2023 Sharpe AND Calmar"
+  ],
+  "selection": {
+    "include": "every candidate passing its G1 class gates AND G2",
+    "combine": "the book with every included candidate must pass G2; otherwise drop, one at a time, the candidate whose removal most raises 2019-2023 Calmar, until it passes",
+    "none": "if no candidate is included, trident_v2_ls = L0 + the candidate with the highest 2019-2023 Calmar among those passing G2 alone (else the highest 2019-2023 Sharpe), reported as best attempt and NOT promoted"
+  },
+  "G3_holdout": [
+    "frozen book vs confluence_v1 on 2024-2026, 2021-2026 and 2019-2026 at base AND at 20 bps RT + 100 bps borrow: higher Sharpe, Sortino, Calmar, P&L / CAGR and smaller MaxDD % and $",
+    "net P&L > 0 at 30 bps RT + 300 bps borrow in every window",
+    "bull years 2024 / 2025 / 2026: return >= confluence_v1's - 1.0 pp",
+    "short-side diagnostics re-run on 2024-2026 with fresh random baselines (reported, not a gate)"
+  ],
+  "promotion": "config ACTIVE_PROFILE of version_2 is set to trident_v2_ls only if G1, G2 and G3 all pass",
+  "effective_trials": "4 primary candidates (H1-H4) + L1 interaction; neighbours are robustness cells, never selectable; Holm over the 2 alpha t-tests; hedge structures need replication in both independent design sub-windows",
+  "written": "2026-11-21 14:15:47 PST",
+  "script_sha16": "259f9e3369404e67"
+}

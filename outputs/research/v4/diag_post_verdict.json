@@ -1,0 +1,17 @@
+{
+  "note": "post-verdict diagnostics, informational only",
+  "notional_frac_mean": 0.1782862414114025,
+  "notional_frac_median": 0.1757245342552297,
+  "notional_frac_p90": 0.25913369895388544,
+  "notional_frac_max": 0.36065850837207847,
+  "stop_pct_median": 5.690724998864177,
+  "stop_pct_mean": 6.623124093477509,
+  "share_sessions_gross_gt_1": 0.08430675469781615,
+  "max_gross_mar2020": 1.5800091411405448,
+  "open_diff_bps_mean": -0.15255647230933794,
+  "open_diff_bps_mean_abs": 1.6682925630004737,
+  "open_diff_bps_p95_abs": 11.805322544985787,
+  "open_diff_bps_max_abs": 36.35980397323046,
+  "cost_min_gap_2020_11_24_12_08_pct": -1.4332048900840055,
+  "cost_min_gap_2023_12_20_2024_01_05_pct": -0.877893056663992
+}

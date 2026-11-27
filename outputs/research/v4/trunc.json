@@ -1,0 +1,50 @@
+{
+  "2020-06-30": {
+    "L1+R2": {
+      "trades_compared": 87,
+      "trades_identical": false,
+      "ratio_sessions": 420,
+      "ratio_identical": true
+    },
+    "L1+V1": {
+      "trades_compared": 87,
+      "trades_identical": false,
+      "ratio_sessions": 3397,
+      "ratio_identical": true
+    },
+    "r2_close_identical": true,
+    "v1_close_identical": true
+  },
+  "2022-06-30": {
+    "L1+R2": {
+      "trades_compared": 171,
+      "trades_identical": true,
+      "ratio_sessions": 924,
+      "ratio_identical": true
+    },
+    "L1+V1": {
+      "trades_compared": 171,
+      "trades_identical": true,
+      "ratio_sessions": 3901,
+      "ratio_identical": true
+    },
+    "r2_close_identical": true,
+    "v1_close_identical": true
+  },
+  "2024-06-28": {
+    "L1+R2": {
+      "trades_compared": 266,
+      "trades_identical": true,
+      "ratio_sessions": 1425,
+      "ratio_identical": true
+    },
+    "L1+V1": {
+      "trades_compared": 266,
+      "trades_identical": true,
+      "ratio_sessions": 4402,
+      "ratio_identical": true
+    },
+    "r2_close_identical": true,
+    "v1_close_identical": true
+  }
+}

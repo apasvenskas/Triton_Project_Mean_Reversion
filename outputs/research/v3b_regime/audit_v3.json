@@ -1,0 +1,150 @@
+{
+  "cal_end": "2018-12-31",
+  "rows": 3020,
+  "splice": {
+    "anchor": "2018-10-29",
+    "closes_around_anchor": {
+      "2018-10-22": 243.8153,
+      "2018-10-23": 242.5741,
+      "2018-10-24": 235.2245,
+      "2018-10-25": 239.4445,
+      "2018-10-26": 235.2332,
+      "2018-10-29": 233.93,
+      "2018-10-30": 237.65,
+      "2018-10-31": 240.14,
+      "2018-11-01": 242.52,
+      "2018-11-02": 241.12
+    },
+    "ret_pct_around_anchor": {
+      "2018-10-22": null,
+      "2018-10-23": -0.509,
+      "2018-10-24": -3.03,
+      "2018-10-25": 1.794,
+      "2018-10-26": -1.759,
+      "2018-10-29": -0.554,
+      "2018-10-30": 1.59,
+      "2018-10-31": 1.048,
+      "2018-11-01": 0.991,
+      "2018-11-02": -0.577
+    },
+    "max_abs_daily_logret_pre2019": 0.13557678462967182,
+    "note": "SPY total return on 2018-10-29 was about -0.55%; a large jump on the anchor day would flag a scale mismatch"
+  },
+  "hmm_sticky": {
+    "n_obs": 2999,
+    "kappa_0": {
+      "A_diag": [
+        0.9725,
+        0.9685
+      ],
+      "expected_duration_days": [
+        36.4,
+        31.7
+      ],
+      "filtered_switches_per_yr": 10.67
+    },
+    "kappa_50": {
+      "A_diag": [
+        0.9733,
+        0.9696
+      ],
+      "expected_duration_days": [
+        37.5,
+        32.9
+      ],
+      "filtered_switches_per_yr": 10.67
+    },
+    "kappa_500": {
+      "A_diag": [
+        0.979,
+        0.9769
+      ],
+      "expected_duration_days": [
+        47.6,
+        43.2
+      ],
+      "filtered_switches_per_yr": 9.83
+    },
+    "note": "sticky_kappa is added once to xi_sum, whose diagonal holds ~T pseudo-transitions; at T~3000 a kappa of 50 moves A_ii by well under 0.01, so the prior does not control persistence"
+  },
+  "walk_forward_refit": {
+    "M1a_hmm2_k50": {
+      "bear_share_pct": 25.5,
+      "bear_switches_per_yr": 11.9,
+      "switches_on_refit_days": 2,
+      "switches_total": 95,
+      "pct_switches_on_refit_days": 2.1,
+      "refit_day_share_pct": 4.8,
+      "post_trough_15d_bear": {
+        "2011-10-03": "15/15",
+        "2015-08-25": "15/15",
+        "2016-02-11": "7/15"
+      },
+      "spy_fwd10_bear_pct": 0.97,
+      "spy_fwd10_other_pct": 0.27
+    },
+    "M3a_jm2_lam5": {
+      "bear_share_pct": 14.4,
+      "bear_switches_per_yr": 1.13,
+      "switches_on_refit_days": 1,
+      "switches_total": 9,
+      "pct_switches_on_refit_days": 11.1,
+      "refit_day_share_pct": 4.8,
+      "post_trough_15d_bear": {
+        "2011-10-03": "15/15",
+        "2015-08-25": "14/15",
+        "2016-02-11": "15/15"
+      },
+      "spy_fwd10_bear_pct": 0.67,
+      "spy_fwd10_other_pct": 0.41
+    },
+    "M4a_cjm3_lam15": {
+      "bear_share_pct": 4.0,
+      "bear_switches_per_yr": 1.38,
+      "switches_on_refit_days": 0,
+      "switches_total": 11,
+      "pct_switches_on_refit_days": 0.0,
+      "refit_day_share_pct": 4.8,
+      "post_trough_15d_bear": {
+        "2011-10-03": "0/15",
+        "2015-08-25": "14/15",
+        "2016-02-11": "0/15"
+      },
+      "spy_fwd10_bear_pct": 0.18,
+      "spy_fwd10_other_pct": 0.46
+    }
+  },
+  "vol_memory_after_troughs": {
+    "2009-03-09": {
+      "dd_vol_21d": 102,
+      "rv_22d": 207,
+      "vix_curve_1m3m": 76,
+      "vix_impulse_10d<=0": 1
+    },
+    "2011-10-03": {
+      "dd_vol_21d": 70,
+      "rv_22d": 77,
+      "vix_curve_1m3m": 48,
+      "vix_impulse_10d<=0": 2
+    },
+    "2015-08-25": {
+      "dd_vol_21d": 44,
+      "rv_22d": 47,
+      "vix_curve_1m3m": 29,
+      "vix_impulse_10d<=0": 6
+    },
+    "2016-02-11": {
+      "dd_vol_21d": 18,
+      "rv_22d": 30,
+      "vix_curve_1m3m": 5,
+      "vix_impulse_10d<=0": 2
+    },
+    "medians_2007_2018": {
+      "dd_vol_21d": 2.189,
+      "rv_22d": 13.1938,
+      "vix_curve_1m3m": -0.1033,
+      "vix_impulse_10d": -0.0139,
+      "ret_5d": 0.0035
+    }
+  }
+}

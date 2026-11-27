@@ -1,0 +1,14 @@
+{
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "pandas": "2.3.3",
+  "numpy": "2.2.6",
+  "pytest": "9.2.0",
+  "command": "python3 -m pytest tests -p no:cacheprovider (4 batches: -m 'not slow'; 3 x -m slow by file)",
+  "note": "Linux Cowork VM (Ubuntu 22.04); C:\\Users\\apasv\\anaconda3\\python.exe cannot run here. Paths are pathlib-based (Windows-safe).",
+  "run_at": "2026-11-25 13:30:49 PST",
+  "tests": 237,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+}

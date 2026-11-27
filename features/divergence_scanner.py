@@ -41,6 +41,10 @@ Signal modes (ScannerParams.signal_mode)
                 (1 - hammer_close_pos_min) of the session range).
                 Both confluence modes are decided at the signal session's close and entered at the next
                 session's open (or after its first RTH hour with daily_entry_slot = 1 on the 1H path).
+"rally_fade"    v2 short sleeve (daily scan, SHORT only; meant for SPY + the sector ETFs): a bear-market rally
+                fade. The instrument is in a downtrend (close < SMA(fade_trend_sma) and that SMA is lower than
+                fade_slope_lookback sessions ago) and has just rallied hard (Wilder RSI(fade_rsi_period) >=
+                fade_rsi_min). Decided at the signal close, entered short at the next open.
 
 Every feature on a bar uses only data available at that bar's close. An event fires on a bar
 and is entered at the OPEN of the next bar.
@@ -79,10 +83,13 @@ VIX_CRISIS_LEVEL = 50.0                       # vix_peak_reversal looks for a pi
 VIX_REGIME_EDGES = (20.0, 30.0, 40.0, 50.0)   # vix_regime = number of edges <= VIX close (0 calm ... 4 capitulation)
 LT_MIN_PERIODS = 63                           # sessions before a long-term rolling extreme is reported; until the
                                               # full window is available it is the extreme of the history seen so far
-SIGNAL_MODES = ("zscore", "capitulation", "gap_pead", "panic_hammer")
+SIGNAL_MODES = ("zscore", "capitulation", "gap_pead", "panic_hammer", "rally_fade")
 CONFLUENCE_MODES = ("gap_pead", "panic_hammer")
+FADE_MODES = ("rally_fade",)
+DAILY_EVENT_MODES = CONFLUENCE_MODES + FADE_MODES      # daily-bar event sleeves (random pool = any liquid session)
 # columns the confluence modes add to their candidates (zscore / capitulation exports are unchanged)
 CONFLUENCE_COLUMNS = ["vol_ratio", "ret_washout", "mkt_ret_stress", "gap_pct", "signal_strength"]
+FADE_COLUMNS = ["sma_trend", "trend_slope", "rsi_fast", "signal_strength"]
 
 
 @dataclass
@@ -144,6 +151,11 @@ class ScannerParams:
     min_price: Optional[float] = None       # reject a signal whose signal-session close is below this (None = off)
     daily_entry_slot: int = 0               # daily scans: 1H slot entered next session (0 = the open; 1 = after the
                                             # first RTH hour, which needs the 1H path)
+    # ---- v2 rally_fade (short); inert for every other mode ----
+    fade_trend_sma: int = 100               # downtrend: close < SMA(this) ...
+    fade_slope_lookback: int = 20           # ... and SMA(this) today < SMA 20 sessions ago (falling)
+    fade_rsi_period: int = 2                # Wilder RSI period of the rally trigger
+    fade_rsi_min: float = 90.0              # rally: RSI >= this at the signal close
 
     def __post_init__(self) -> None:
         if self.scan_timeframe not in BARS_PER_DAY:
@@ -197,6 +209,15 @@ class ScannerParams:
             raise ValueError("min_price must be > 0 or None")
         if not 0 <= self.daily_entry_slot <= 6:
             raise ValueError("daily_entry_slot must be an RTH 1H slot in 0..6")
+        if self.signal_mode in FADE_MODES:
+            if self.scan_timeframe != "1D":
+                raise ValueError("rally_fade is a daily-bar sleeve: scan_timeframe must be '1D'")
+            if tuple(self.directions) != ("short",):
+                raise ValueError("rally_fade is short-only: directions must be ('short',)")
+            if self.fade_trend_sma < 5 or self.fade_slope_lookback < 1 or self.fade_rsi_period < 2:
+                raise ValueError("fade_trend_sma >= 5, fade_slope_lookback >= 1, fade_rsi_period >= 2")
+            if not 50.0 < self.fade_rsi_min < 100.0:
+                raise ValueError("fade_rsi_min must be in (50, 100)")
 
     @property
     def has_overlays(self) -> bool:
@@ -506,6 +527,37 @@ def compute_symbol_features(
     df["warm"] = beta_ok.rolling(window_need, min_periods=window_need).sum().eq(window_need)
     if params.signal_mode in CONFLUENCE_MODES:
         add_confluence_features(df, params, market_bars)
+    elif params.signal_mode in FADE_MODES:
+        add_fade_features(df, params)
+    return df
+
+
+def wilder_rsi(close: pd.Series, period: int) -> pd.Series:
+    """Wilder RSI (alpha = 1 / period), NaN until `period` changes are seen; known at each bar's close."""
+    delta = close.astype(float).diff()
+    gain = delta.clip(lower=0.0)
+    loss = -delta.clip(upper=0.0)
+    ag = gain.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
+    al = loss.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
+    rs = ag / al.replace(0.0, np.nan)
+    rsi = 100.0 - 100.0 / (1.0 + rs)
+    return rsi.where(al > 0, np.where(ag > 0, 100.0, 50.0)).where(ag.notna())
+
+
+def add_fade_features(df: pd.DataFrame, params: ScannerParams) -> pd.DataFrame:
+    """rally_fade inputs, all known at the signal session's close (in place; returns df).
+
+    sma_trend       SMA(fade_trend_sma) of the close (signal bar included)
+    trend_slope     sma_trend - sma_trend fade_slope_lookback sessions earlier (< 0 = falling)
+    rsi_fast        Wilder RSI(fade_rsi_period)
+    signal_strength rsi_fast / fade_rsi_min (>= 1 on a signal; ranking key for portfolio caps)
+    """
+    close = df["close"].astype(float)
+    n = params.fade_trend_sma
+    df["sma_trend"] = close.rolling(n, min_periods=n).mean()
+    df["trend_slope"] = df["sma_trend"] - df["sma_trend"].shift(params.fade_slope_lookback)
+    df["rsi_fast"] = wilder_rsi(close, params.fade_rsi_period)
+    df["signal_strength"] = df["rsi_fast"] / params.fade_rsi_min
     return df
 
 
@@ -643,6 +695,29 @@ def _confluence_entry(row: Mapping, params: ScannerParams) -> int:
     return side
 
 
+def _fade_entry(row: Mapping, params: ScannerParams) -> int:
+    """Scalar rally_fade rule for one daily bar (twin of `_fade_direction`)."""
+    atr = row.get("atr")
+    if not _is_num(atr) or atr <= 0:
+        return 0
+    if not _band_ok(row.get("natr_14"), params.natr_min, params.natr_max):
+        return 0
+    dv = row.get("dollar_vol_med")
+    if not _is_num(dv) or dv < params.min_dollar_volume:
+        return 0
+    c = row.get("close")
+    if params.min_price is not None and (not _is_num(c) or c < params.min_price):
+        return 0
+    sma, slope, rsi = row.get("sma_trend"), row.get("trend_slope"), row.get("rsi_fast")
+    if not (_is_num(c) and _is_num(sma) and _is_num(slope) and _is_num(rsi)):
+        return 0
+    if not (c < sma and slope < 0 and rsi >= params.fade_rsi_min):
+        return 0
+    if params.has_overlays and not _overlay_ok(row, params, SHORT):
+        return 0
+    return SHORT
+
+
 def evaluate_entry(row: Mapping, z_prev: Optional[float], params: ScannerParams,
                    sessions_since_signal: Optional[int] = None) -> int:
     """Scalar entry rule for one bar. Returns +1 (long), -1 (short) or 0.
@@ -658,6 +733,8 @@ def evaluate_entry(row: Mapping, z_prev: Optional[float], params: ScannerParams,
         d = _capitulation_entry(row, params)
     elif params.signal_mode in CONFLUENCE_MODES:
         d = _confluence_entry(row, params)
+    elif params.signal_mode in FADE_MODES:
+        d = _fade_entry(row, params)
     else:
         d = _zscore_entry(row, z_prev, params)
     if (d != 0 and params.signal_cooldown_days > 0 and sessions_since_signal is not None
@@ -776,6 +853,8 @@ def entry_direction_vectorized(f: pd.DataFrame, params: ScannerParams) -> pd.Ser
         return apply_signal_cooldown(direction, f["session"], params.signal_cooldown_days)
     if params.signal_mode in CONFLUENCE_MODES:
         return _confluence_direction(f, params)
+    if params.signal_mode in FADE_MODES:
+        return _fade_direction(f, params)
     z = f["zscore"]
     zp = z.shift(1)
     ok = f["warm"].fillna(False).astype(bool) & np.isfinite(z) & (f["atr"] > 0)
@@ -846,6 +925,22 @@ def _confluence_direction(f: pd.DataFrame, params: ScannerParams) -> pd.Series:
     return apply_signal_cooldown(direction, f["session"], params.signal_cooldown_days)
 
 
+def _fade_direction(f: pd.DataFrame, params: ScannerParams) -> pd.Series:
+    """Vectorised rally_fade rule (twin of `_fade_entry`, cooldown included)."""
+    atr, dv, close = f["atr"], f["dollar_vol_med"], f["close"]
+    ok = _finite(atr) & (atr > 0) & f["natr_14"].between(params.natr_min, params.natr_max)
+    ok &= _finite(dv) & (dv >= params.min_dollar_volume)
+    if params.min_price is not None:
+        ok &= _finite(close) & (close >= params.min_price)
+    sma, slope, rsi = f["sma_trend"], f["trend_slope"], f["rsi_fast"]
+    ok &= _finite(close) & _finite(sma) & _finite(slope) & _finite(rsi)
+    ok &= (close < sma) & (slope < 0) & (rsi >= params.fade_rsi_min)
+    if params.has_overlays:
+        ok &= _overlay_mask(f, params, SHORT)
+    direction = pd.Series(np.where(ok.to_numpy(), SHORT, 0), index=f.index, dtype=np.int64)
+    return apply_signal_cooldown(direction, f["session"], params.signal_cooldown_days)
+
+
 def generate_candidates(symbol: str, features: pd.DataFrame, params: ScannerParams,
                         start: Optional[pd.Timestamp] = None, end: Optional[pd.Timestamp] = None) -> pd.DataFrame:
     """Turn a feature panel into candidate events (signal bar -> entry at next bar's open)."""
@@ -859,7 +954,8 @@ def generate_candidates(symbol: str, features: pd.DataFrame, params: ScannerPara
         mask &= features["session"] <= pd.Timestamp(end).normalize()
     if not mask.any():
         return pd.DataFrame()
-    extra = CONFLUENCE_COLUMNS if params.signal_mode in CONFLUENCE_MODES else []
+    extra = (CONFLUENCE_COLUMNS if params.signal_mode in CONFLUENCE_MODES
+             else FADE_COLUMNS if params.signal_mode in FADE_MODES else [])
     ev = features.loc[mask, FEATURE_COLUMNS + SWING_COLUMNS + AUX_EVENT_COLUMNS + extra
                       + ["atr", "close", "session", "slot"]].copy()
     ev.insert(0, "symbol", symbol)

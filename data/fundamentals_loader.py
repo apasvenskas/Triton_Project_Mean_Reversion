@@ -72,7 +72,9 @@ def merge_statements(symbol: str, statements: Dict[str, List[Dict]]) -> pd.DataF
 
 
 class FundamentalsLoader:
-    def __init__(self, fmp_key: Optional[str], cache_path: Path, offline: bool = False, quarters: int = 80) -> None:
+    def __init__(self, fmp_key: Optional[str], cache_path: Path, offline: bool = False, quarters: int = 80,
+                 read_fallback: Optional[Path] = None) -> None:
+        self.read_fallback = Path(read_fallback) if read_fallback else None   # v2: read-only shared copy
         self.fmp_key = fmp_key
         self.cache_path = Path(cache_path)
         self.offline = offline
@@ -81,9 +83,12 @@ class FundamentalsLoader:
         self._tried: set = set()
 
     def _load(self) -> pd.DataFrame:
-        if self.cache_path.is_file():
+        src = self.cache_path
+        if not src.is_file() and self.read_fallback is not None and self.read_fallback.is_file():
+            src = self.read_fallback
+        if src.is_file():
             try:
-                df = pd.read_parquet(self.cache_path)
+                df = pd.read_parquet(src)
                 df["known_at"] = pd.to_datetime(df["known_at"], utc=True)
                 df["period_end"] = pd.to_datetime(df["period_end"])
                 return df

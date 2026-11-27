@@ -101,11 +101,19 @@ python main.py --offline --idle tbill
 python main.py --offline --profile refined_swing_v2
 python main.py --offline --profile capitulation_etf
 
+# Run v4 (L1 crowding-capped long book + R2 / V1 regime overlay) — research / paper only
+python main.py --offline --profile trident_v4_l1_r2 --start 2019-01-02 --friction realistic
+python main.py --offline --profile trident_v4_l1_v1 --start 2019-01-02 --friction base
+python main.py --offline --profile trident_v4_l1_lo --start 2019-01-02 --friction adverse
+
 # Run the full leakage & parity safety test suite
 python -m pytest -m "not slow"
 ```
 
 Run `python main.py --help` to see all available flags.
+
+### Running on QuantConnect Cloud
+Want to run the default `refined` strategy inside QuantConnect's Web IDE? See **[quantconnect/README.md](quantconnect/README.md)** for the ready-to-upload `QCAlgorithm` (`quantconnect/main.py`), fast incremental scanner (`quantconnect/fast_scanner.py`), and ObjectStore Gemini export (`quantconnect/trident_gemini_scores.json`).
 
 ---
 
@@ -188,35 +196,44 @@ Each run writes files named after your profile/tag (e.g., `phase3_ml_refined_*`)
 
 ## What the Research Found
 
-This repo includes pre-registered research studies in `outputs/research/` evaluating variations of the strategy (longer holds, sector caps, crowding caps, short-side mean reversion, and daily gap/panic patterns). **Key takeaways:**
+This repo includes pre-registered research studies in `outputs/research/` evaluating variations of the strategy (longer holds, sector caps, crowding caps, short-side mean reversion, regime overlays, and daily gap/panic patterns). **Key takeaways:**
 - **Mean-reversion dip buying (`refined`)** showed modest positive returns in 2021–2023 (`design`), but its edge vanished in 2024–2026 (`holdout`), performing slightly worse than matched random entries (`lift_R < 0`).
-- **Expanding hold periods (`refined_swing_v2`)** or adding **short-side fades (`short_alpha_lab.py`)** failed holdout promotion gates.
-- **Takeaway:** A small, survivorship-biased universe of 85 large-cap stocks with a basic Z-score dip signal does not provide strong standalone alpha out-of-sample—demonstrating why matched random baselines and holdout discipline are essential before risking real capital.
+- **Expanding hold periods (`refined_swing_v2`)** or adding **short-side fades / statistical regimes (`v2`, `v3`, `v3b`)** failed holdout promotion gates.
+- **Version 4 (`trident_v4_l1_r2` — L1 crowding-capped `gap_pead` + `panic_hammer` + R2 `BEAR_ACTIVE` SPY short overlay)** achieved the strongest full-sample 2019–2026 numbers across all versions (**+14.61% CAGR / -11.21% MaxDD / 1.24 Sharpe** at base friction; **+11.74% CAGR / -12.09% MaxDD / 1.02 Sharpe** at realistic pure-trading friction with no T-bills). However, it remains **`V4_LIVE_ELIGIBLE = False` (`NOT_ELIGIBLE`)** — see `outputs/research/v4_final_audit_report.md` (R2's gains come largely from March 2020, live cap semantics need a ledger fix, and the 85-stock universe is survivorship-biased pending a point-in-time re-run).
 
 ---
 
 ## Project Structure
 
 ```text
-├── main.py                         # Main CLI runner (runs all phases, diagnostics, and exports)
-├── config.py                       # Universe (85 stocks + 12 sector ETFs), profiles, barriers, ML & NLP settings
+├── main.py                         # Main CLI runner (v1-v4 profiles, diagnostics, friction presets & exports)
+├── config.py                       # Universe (85 stocks + 12 sector ETFs), v1-v4 profiles, barriers, ML & NLP settings
 ├── requirements.txt                # Python dependencies
 ├── data/
 │   ├── alpaca_loader.py            # Downloads & locally caches 1H/1D price bars and VIX history
+│   ├── macro_loader.py             # Loads/splices 2007-2026 macro regime cache (SPY, VIX, VIX3M)
 │   ├── news_loader.py              # Fetches & caches point-in-time news strictly prior to trade entry
 │   └── fundamentals_loader.py      # Optional point-in-time financial statement loader (FMP)
 ├── features/
-│   ├── divergence_scanner.py       # Phase 1: sector-detrended Z-scores, OU half-life, and pattern signals
+│   ├── divergence_scanner.py       # Phase 1: sector-detrended Z-scores, OU half-life, and daily confluence signals
+│   ├── market_regime.py            # Rule-based Bull / Bear / Chop regime classifier (R2 / R3 overlays)
+│   ├── statistical_regimes.py      # Walk-forward Gaussian HMM & Statistical Jump Models (v3)
+│   ├── regime_features.py          # Macro regime feature pipeline
+│   ├── regime_v3b.py               # Pre-sample-calibrated macro regime signals (V1 term-structure gate, etc.)
+│   ├── ls_overlays.py              # Rolling betas, pair hedging, and long/short overlay helpers
 │   ├── nlp_catalyst_stub.py        # Phase 2: Gemini AI news scoring & fundamental-trouble vetoes
 │   └── text_scrubber.py            # Strips entities/dates from news text before scoring
 ├── models/
 │   └── ml_pipeline_stub.py         # Phase 3: purged/embargoed CV + walk-forward ML gate & position sizer
 ├── backtest/
 │   ├── triple_barrier_engine.py    # Simulates TP / SL / vertical exits & matched random baselines
-│   └── portfolio_sim.py            # Bar-by-bar $100k account simulator (T-bill/SPY idle options & cost stress)
-├── research/                       # Pre-registered ablation, short-alpha, crowding, and feasibility labs
+│   ├── portfolio_sim.py            # Bar-by-bar $100k account & L+S book simulator (T-bill/SPY idle, borrow & cost stress)
+│   ├── ls_book.py                  # Unified v2/v3/v4 long + short book builder
+│   └── v3b_book.py                 # Macro-regime book builder (v3b / v4)
+├── research/                       # Pre-registered ablation, short-alpha, crowding, regime, and v4 audit labs
+├── quantconnect/                   # QuantConnect Cloud QCAlgorithm, fast scanner, and ObjectStore Gemini export
 ├── outputs/
-│   ├── research/                   # Written research reports & CSV tables from past experiments
+│   ├── research/                   # Written research reports (including v4_final_audit_report.md) & CSV/JSON artifacts
 │   └── signals/                    # Generated trade CSVs and summary JSONs from main.py runs
-└── tests/                          # Automated unit tests for look-ahead bias, ML folds, and live/backtest parity
+└── tests/                          # Automated unit tests for look-ahead bias, causality, v4 audit, QC & backtest parity
 ```

@@ -1,0 +1,1533 @@
+{
+  "title": "Project Trident v3 - Causal Gaussian HMM vs Statistical Jump Model (Shu, Yu & Mulvey, 2024), pre-registration",
+  "note": "Written before any 2019+ discovery statistic is computed; never edited afterwards. Centers calibrated solely on 2007-2018.",
+  "data": "Long book: offline cache (85 surviving large caps + SPY + 12 ETFs, 1D 2018-10 -> 2026-10). Macro regime features: spliced SPY (2007-01-03 -> 2026-10-30, yfinance before 2018-10-29 scaled onto Alpaca SPY_1D) + CBOE VIX curve (^VIX, ^VIX3M, ^VIX6M, ^VIX9D) + daily Garman-Klass HAR-RV vol spreads & VRP, with deterministic offline fallback.",
+  "features": [
+    "ret_5d",
+    "ret_21d",
+    "dd_vol_21d",
+    "har_spread_w_m",
+    "har_spread_d_w",
+    "vrp_22d",
+    "vix_curve_1m3m",
+    "vix_impulse_10d"
+  ],
+  "baselines": {
+    "R2_active_bear_overlay": {
+      "long": {
+        "portfolio": "L0"
+      },
+      "sleeves": [
+        {
+          "kind": "regime_overlay",
+          "mode": "equity_short",
+          "active_regimes": [
+            "BEAR_ACTIVE"
+          ],
+          "use_sub_regime": true,
+          "weight": 0.5,
+          "max_frac_equity": 0.5,
+          "band": 0.01,
+          "regime": {
+            "trend_sma": 50,
+            "slope_lookback": 10,
+            "chop_period": 14,
+            "chop_threshold": 55.0,
+            "breadth_sma": 50,
+            "bull_breadth_min": 0.5,
+            "bear_breadth_max": 0.45,
+            "vix_sma": 10,
+            "vix_bear_min": 18.0,
+            "min_persist": 1
+          }
+        }
+      ],
+      "sim": {}
+    },
+    "R3_active_bear_beta_hedge": {
+      "long": {
+        "portfolio": "L0"
+      },
+      "sleeves": [
+        {
+          "kind": "regime_overlay",
+          "mode": "beta_hedge",
+          "active_regimes": [
+            "BEAR_ACTIVE"
+          ],
+          "use_sub_regime": true,
+          "weight": 1.0,
+          "max_frac_equity": 1.0,
+          "band": 0.01,
+          "regime": {
+            "trend_sma": 50,
+            "slope_lookback": 10,
+            "chop_period": 14,
+            "chop_threshold": 55.0,
+            "breadth_sma": 50,
+            "bull_breadth_min": 0.5,
+            "bear_breadth_max": 0.45,
+            "vix_sma": 10,
+            "vix_bear_min": 18.0,
+            "min_persist": 1
+          }
+        }
+      ],
+      "sim": {}
+    }
+  },
+  "candidates": {
+    "M1a_hmm2_eq50": {
+      "family": "Gaussian HMM",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M1b_hmm2_bh100": {
+      "family": "Gaussian HMM",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M2a_hmm3_eq50": {
+      "family": "Gaussian HMM",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M2b_hmm3_bh100": {
+      "family": "Gaussian HMM",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M3a_jm2_eq50": {
+      "family": "Discrete JM",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 2,
+            "lam": 5.0,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M3b_jm3_eq50": {
+      "family": "Discrete JM",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 5.0,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M3c_jm3_bh100": {
+      "family": "Discrete JM",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 5.0,
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M4a_cjm3_eq50": {
+      "family": "Continuous JM",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 15.0,
+            "grid_step": 0.2,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M4b_cjm3_bh100": {
+      "family": "Continuous JM",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 15.0,
+            "grid_step": 0.2,
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      }
+    }
+  },
+  "neighbours": {
+    "M1a_hmm2_eq50": {
+      "N_k0": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 0.0,
+            "cov_type": "diag",
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_k150": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 150.0,
+            "cov_type": "diag",
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_full": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 50.0,
+            "cov_type": "full",
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_refit63": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 63,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_w035": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "equity_short",
+            "weight": 0.35,
+            "max_frac_equity": 0.35,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M1b_hmm2_bh100": {
+      "N_k0": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 0.0,
+            "cov_type": "diag",
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_k150": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 150.0,
+            "cov_type": "diag",
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_full": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 50.0,
+            "cov_type": "full",
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_refit63": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 63,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_w050": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 2,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "beta_hedge",
+            "weight": 0.5,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M2a_hmm3_eq50": {
+      "N_k0": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 0.0,
+            "cov_type": "diag",
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_k150": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 150.0,
+            "cov_type": "diag",
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_full": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 50.0,
+            "cov_type": "full",
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_refit63": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 63,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_w035": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "equity_short",
+            "weight": 0.35,
+            "max_frac_equity": 0.35,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M2b_hmm3_bh100": {
+      "N_k0": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 0.0,
+            "cov_type": "diag",
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_k150": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 150.0,
+            "cov_type": "diag",
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_full": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 50.0,
+            "cov_type": "full",
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_refit63": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 63,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_w050": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "hmm",
+            "n_states": 3,
+            "sticky_kappa": 50.0,
+            "cov_type": "diag",
+            "mode": "beta_hedge",
+            "weight": 0.5,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M3a_jm2_eq50": {
+      "N_lam2.5": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 2,
+            "lam": 2.5,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_lam8": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 2,
+            "lam": 8.0,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_lam12": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 2,
+            "lam": 12.0,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_refit63": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 63,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 2,
+            "lam": 5.0,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_w035": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 2,
+            "lam": 5.0,
+            "mode": "equity_short",
+            "weight": 0.35,
+            "max_frac_equity": 0.35,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M3b_jm3_eq50": {
+      "N_lam2.5": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 2.5,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_lam8": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 8.0,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_lam12": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 12.0,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_refit63": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 63,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 5.0,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_w035": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 5.0,
+            "mode": "equity_short",
+            "weight": 0.35,
+            "max_frac_equity": 0.35,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M3c_jm3_bh100": {
+      "N_lam2.5": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 2.5,
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_lam8": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 8.0,
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_lam12": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 12.0,
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_refit63": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 63,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 5.0,
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      },
+      "N_w050": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "jm",
+            "n_states": 3,
+            "lam": 5.0,
+            "mode": "beta_hedge",
+            "weight": 0.5,
+            "max_frac_equity": 1.0,
+            "use_prob": false
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M4a_cjm3_eq50": {
+      "N_lam8": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 8.0,
+            "grid_step": 0.2,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      },
+      "N_lam25": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 25.0,
+            "grid_step": 0.2,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      },
+      "N_lam40": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 40.0,
+            "grid_step": 0.2,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      },
+      "N_refit63": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 63,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 15.0,
+            "grid_step": 0.2,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      },
+      "N_w075": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 15.0,
+            "grid_step": 0.2,
+            "mode": "equity_short",
+            "weight": 0.75,
+            "max_frac_equity": 0.75,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "M4b_cjm3_bh100": {
+      "N_lam8": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 8.0,
+            "grid_step": 0.2,
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      },
+      "N_lam25": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 25.0,
+            "grid_step": 0.2,
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      },
+      "N_lam40": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 40.0,
+            "grid_step": 0.2,
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      },
+      "N_refit63": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 63,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 15.0,
+            "grid_step": 0.2,
+            "mode": "beta_hedge",
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      },
+      "N_w050": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 15.0,
+            "grid_step": 0.2,
+            "mode": "beta_hedge",
+            "weight": 0.5,
+            "max_frac_equity": 1.0,
+            "use_prob": true
+          }
+        ],
+        "sim": {}
+      }
+    }
+  },
+  "G1_regime": [
+    "added to L0, raises Sharpe AND Calmar AND reduces MaxDD % in 2019-20 AND in 2021-23",
+    ">=3 overlay episodes and >=25 hedged days in 2019-2023",
+    "beats the constant-ratio timing null (same mode, constant h = 2019-2023 mean) on 2019-2023 Sharpe AND Calmar",
+    "lower_turnover_vs_r2: switches_per_yr < R2 switches_per_yr OR tv_per_yr < R2 tv_per_yr on 2019-2023"
+  ],
+  "G2_portfolio": [
+    "L0 + candidate vs L0 on 2019-2023 at base AND 20 bps RT + 100 bps borrow: strictly higher Sharpe, Sortino, Calmar, P&L; smaller MaxDD % and $",
+    "bull years 2019 / 2021 / 2023: return >= L0's - 1.0 pp",
+    "plateau: >= ceil(0.75 * n_neighbours) neighbours beat L0 on 2019-2023 Sharpe AND Calmar"
+  ],
+  "G3_holdout": [
+    "frozen book vs confluence_v1 on 2024-2026, 2021-2026 and 2019-2026 at base AND 20 bps RT + 100 bps borrow: higher Sharpe, Sortino, Calmar, P&L and smaller MaxDD % and $",
+    "net P&L > 0 at 30 bps RT + 300 bps borrow in every window",
+    "bull years 2024 / 2025 / 2026: return >= confluence_v1's - 1.0 pp"
+  ],
+  "selection": "Select G1+G2 passer with highest 2019-2023 Calmar; if none passes both G1 and G2, select best G2-passer (else highest 2019-2023 Sharpe among candidates reducing turnover vs R2, else overall highest 2019-2023 Sharpe) as best_attempt_not_promoted.",
+  "written": "2026-11-21 20:13:18 Pacific Standard Time",
+  "script_sha16": "626b92f0276c4234"
+}

@@ -1,5 +1,12 @@
 """
-Project Trident - Phase 1 orchestrator.
+Project Trident VERSION 2 - orchestrator (v1 profiles unchanged + the v2 long / short books).
+
+Version 2 long + short books (backtest/ls_book.py; one shared capital pool on the SPY daily clock)
+    python main.py --offline --profile trident_v2_lo --start 2019-01-02   # v2 long-only = confluence_v1 (regression lock)
+    python main.py --offline --profile trident_v2_ls --start 2019-01-02   # frozen v2 long + short book (NOT promoted)
+    python main.py --offline --profile trident_v2_ls --cost-stress        # + 10/20/30 bps RT x 100/300 bps borrow matrix
+    python main.py --offline --profile etf_rally_fade                     # the v2 ETF short sleeve on its own
+    python main.py --offline --profile trident_v3b_regime --start 2019-01-02 --cost-stress   # frozen v3b regime book (research/v3b_regime_lab.py)
 
     1. Fetch / load cached Alpaca SIP bars (RTH 1H + daily) for the universe, sector ETFs and SPY
     2. Scan each symbol for sector-detrended price dislocations (|z| beyond band, OU half-life, NATR, RVOL)
@@ -58,8 +65,8 @@ from backtest.triple_barrier_engine import (LABELLED_EXITS, SLOT_STRIDE, TP_MODE
                                             summarize)
 from data.alpaca_loader import (AlpacaLoader, daily_from_intraday, load_universe_file, load_vix_daily, splice_daily,
                                 universe_is_point_in_time, universe_member_mask)
-from features.divergence_scanner import (CONFLUENCE_MODES, LONGTERM_FEATURE_COLUMNS, compute_daily_context,
-                                         compute_symbol_features, generate_candidates)
+from features.divergence_scanner import (CONFLUENCE_MODES, DAILY_EVENT_MODES, LONGTERM_FEATURE_COLUMNS,
+                                         compute_daily_context, compute_symbol_features, generate_candidates)
 from features.nlp_catalyst_stub import CatalystScorer
 from models.ml_pipeline_stub import ML_ARCHITECTURES, audit_folds, pipeline_from_config, print_ml_report
 
@@ -73,7 +80,9 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--symbols", nargs="+", help="override universe (must exist in config.UNIVERSE or use SPY as sector)")
     p.add_argument("--start", default=config.START_DATE)
     p.add_argument("--end", default=config.END_DATE)
-    p.add_argument("--profile", choices=sorted(config.SCANNER_PROFILES) + sorted(config.MULTI_SLEEVE_PROFILES),
+    p.add_argument("--profile", choices=sorted(config.SCANNER_PROFILES) + sorted(config.MULTI_SLEEVE_PROFILES)
+                   + sorted(config.V2_BOOK_PROFILES) + sorted(config.V3_BOOK_PROFILES)
+                   + sorted(config.V3B_BOOK_PROFILES) + sorted(config.V4_BOOK_PROFILES),
                    default=config.ACTIVE_PROFILE,
                    help=f"scanner filter set from config.SCANNER_PROFILES, or a multi-sleeve book from "
                         f"config.MULTI_SLEEVE_PROFILES (default: {config.ACTIVE_PROFILE})")
@@ -102,8 +111,12 @@ def parse_args(argv=None) -> argparse.Namespace:
                    help="portfolio sim: idle capital earns nothing | the 3m T-bill (FRED TB3MS) | is held in SPY")
     p.add_argument("--tbill-apy", type=float, default=None, help="portfolio sim: flat T-bill APY in %% instead of TB3MS")
     p.add_argument("--max-leverage", type=float, default=None, help="portfolio sim: gross leverage cap (0 = none)")
+    p.add_argument("--borrow-bps", type=float, default=None,
+                   help="v2 books: annual short borrow fee on open short notional, bps (default 100)")
     p.add_argument("--no-portfolio-sim", action="store_true", help="skip the dollar MTM scorecard")
     p.add_argument("--cost-stress", action="store_true", help="add the 10 / 20 / 30 bps round-trip slippage stress")
+    p.add_argument("--friction", choices=sorted(config.V4_FRICTION_PRESETS), default=None,
+                   help="book profiles: base | realistic | adverse preset (round-trip bps, borrow bps, idle cash)")
     p.add_argument("--vix-min", type=float, default=None,
                    help="override the profile's vix_min_level (Sleeve 2 stress tier, e.g. 35 / 40 / 50)")
     p.add_argument("--vix-guard", type=float, default=None,
@@ -215,8 +228,8 @@ def scan_universe(symbols, bars_1h, bars_1d, params, start, end, vix_daily=None,
         if params.signal_mode == "capitulation":
             # random-entry pool for Sleeve 2: any tradeable bar whose barriers can be built (ATR + long-term peak)
             tradeable = pd.Series(np.isfinite(f["lt_swing_peak"].to_numpy(dtype=float)), index=f.index)
-        elif params.signal_mode in CONFLUENCE_MODES:
-            # random-entry pool for the confluence sleeves: any liquid, priced, ATR-ready session
+        elif params.signal_mode in DAILY_EVENT_MODES:
+            # random-entry pool for the confluence / rally_fade sleeves: any liquid, priced, ATR-ready session
             tradeable = pd.Series(np.isfinite(f["atr"].to_numpy(dtype=float)), index=f.index)
             if params.min_price is not None:
                 tradeable &= f["close"] >= params.min_price
@@ -771,7 +784,7 @@ def run_multi_sleeve(args) -> int:
     sim_params = dataclasses.replace(sim_params, **sim_over)
     loader = AlpacaLoader(config.ALPACA_API_KEY, config.ALPACA_SECRET_KEY, cache_dir=args.cache_dir,
                           feed=config.DATA_FEED, adjustment=config.DATA_ADJUSTMENT, offline=True,
-                          intraday_minutes=config.INTRADAY_FETCH_MINUTES)
+                          intraday_minutes=config.INTRADAY_FETCH_MINUTES, read_dirs=config.READ_ONLY_CACHE_DIRS)
     syms = sorted(set(book["symbol"]) | {config.MARKET_BENCHMARK})
     fetch_start = (pd.Timestamp(args.start) - pd.Timedelta(days=40)).strftime("%Y-%m-%d")
     d1 = loader.get_universe(syms, "1D", fetch_start, args.end)
@@ -846,6 +859,145 @@ def run_multi_sleeve(args) -> int:
 
 
 # --------------------------------------------------------------------------------------
+# Version 2: long + short books (config.V2_BOOK_PROFILES)
+# --------------------------------------------------------------------------------------
+def run_v2_book(args) -> int:
+    """Build a v2 book spec (backtest.ls_book) on the offline daily cache and print / save its scorecards for the
+    windows inside [--start, --end]: the start of the run -> DESIGN_END (design, bars truncated at DESIGN_END so no
+    later bar is in memory), DESIGN_END+1 -> --end (holdout), 2021-01-04 -> --end and --start -> --end."""
+    from backtest import ls_book as LB
+    from backtest.portfolio_sim import book_metrics, book_sleeve_attribution, book_year_table
+    from data.alpaca_loader import load_vix_daily as _lvd
+    from data.macro_loader import load_or_fetch_macro_regime
+    from backtest import v3b_book as VB
+    is_v4 = args.profile in config.V4_BOOK_PROFILES
+    is_v3b = args.profile in config.V3B_BOOK_PROFILES
+    is_v3 = args.profile in config.V3_BOOK_PROFILES
+    spec = (config.V4_BOOK_PROFILES[args.profile] if is_v4 else
+            config.V3B_BOOK_PROFILES[args.profile] if is_v3b else
+            config.V3_BOOK_PROFILES[args.profile] if is_v3 else config.V2_BOOK_PROFILES[args.profile])
+    tag = args.tag or args.profile
+    t0 = time.time()
+    loader = AlpacaLoader(config.ALPACA_API_KEY, config.ALPACA_SECRET_KEY, cache_dir=args.cache_dir,
+                          feed=config.DATA_FEED, adjustment=config.DATA_ADJUSTMENT, offline=True,
+                          intraday_minutes=config.INTRADAY_FETCH_MINUTES, read_dirs=config.READ_ONLY_CACHE_DIRS)
+    stocks = sorted(config.UNIVERSE)
+    etfs = [config.MARKET_BENCHMARK] + list(config.SECTOR_ETFS)
+    fetch_start = (pd.Timestamp(args.start) - pd.Timedelta(days=config.WARMUP_CALENDAR_DAYS)).strftime("%Y-%m-%d")
+    daily_start = (pd.Timestamp(args.start) - pd.Timedelta(days=config.WARMUP_CALENDAR_DAYS_DAILY)).strftime("%Y-%m-%d")
+    vix_all = _lvd(config.VIX_CACHE_FILE, read_fallback=config.SHARED_CACHE_DIR / "vix_daily.parquet")
+    period_of = make_period_fn(config.DESIGN_END)
+    need_macro = (is_v3 or is_v3b or "v3b" in spec
+                  or any(sl.get("kind") == "stat_regime_overlay" for sl in spec.get("sleeves", [])))
+
+    def ctx_for(end: str):
+        d1 = loader.get_daily_universe(stocks + etfs, min(daily_start, fetch_start), end, warn_short=False)
+        missing = [s_ for s_ in stocks + etfs if s_ not in d1]
+        if missing:
+            raise SystemExit(f"missing daily bars for {missing} (offline cache)")
+        vix_cut = vix_all[vix_all.index <= pd.Timestamp(end)]
+        macro_df = None
+        if need_macro:
+            macro_df, _ = load_or_fetch_macro_regime(
+                config.MACRO_REGIME_CACHE_FILE,
+                d1[config.MARKET_BENCHMARK],
+                vix_cut,
+                end=end,
+                offline=args.offline,
+            )
+        return LB.BookContext(cfg=config, d1=d1, vix=vix_cut,
+                              paths={k: prepare_path(v, "1D") for k, v in d1.items()}, start=args.start, end=end,
+                              period_fn=period_of, fetch_start=fetch_start, stocks=stocks, etfs=etfs,
+                              macro_df=macro_df)
+
+    design_end = min(pd.Timestamp(config.DESIGN_END), pd.Timestamp(args.end)).strftime("%Y-%m-%d")
+    hold_start = config.HOLDOUT_START
+    windows = []
+    if pd.Timestamp(args.start) <= pd.Timestamp(design_end):
+        windows.append(("design", args.start, design_end, "lock"))
+    if pd.Timestamp(args.end) > pd.Timestamp(config.DESIGN_END):
+        windows.append(("holdout", max(hold_start, args.start), args.end, "full"))
+        if pd.Timestamp(args.start) <= pd.Timestamp("2021-01-04"):
+            windows.append(("2021-end", "2021-01-04", args.end, "full"))
+        windows.append(("full", args.start, args.end, "full"))
+    ctxs = {}
+    over = {}
+    if args.borrow_bps is not None:
+        over["borrow_bps"] = args.borrow_bps
+    if args.idle is not None:
+        over["idle"] = args.idle
+    rt = None if args.cost_bps is None else 2.0 * args.cost_bps
+    if args.friction is not None:
+        fp = config.V4_FRICTION_PRESETS[args.friction]
+        rt = rt if rt is not None else float(fp["rt_bps"])
+        over.setdefault("borrow_bps", float(fp["borrow_bps"]))
+        over.setdefault("idle", fp["idle"])
+    if is_v4:
+        promoted_flag = config.V4_LIVE_ELIGIBLE
+        ver_label, def_book = "v4", config.V4_LIVE_DEFAULT_BOOK
+    elif is_v3b:
+        promoted_flag = config.V3B_PROMOTED
+        ver_label, def_book = "v3b", config.V3B_DEFAULT_BOOK
+    elif is_v3:
+        promoted_flag = config.V3_PROMOTED
+        ver_label, def_book = "v3", config.V3_DEFAULT_BOOK
+    else:
+        promoted_flag = config.V2_REGIME_PROMOTED if args.profile == "trident_v2_regime_ls" else config.V2_LS_PROMOTED
+        ver_label, def_book = "v2", config.V2_DEFAULT_BOOK
+    line = "=" * 108
+    print("\n" + line)
+    print(f" PROJECT TRIDENT {ver_label} | book '{args.profile}' | {json.dumps(spec)}")
+    if is_v4 and not config.V4_LIVE_ELIGIBLE:
+        print(f" RESEARCH / PAPER ONLY - NOT LIVE ELIGIBLE (V4_STATUS={config.V4_STATUS}). This run never places orders.")
+    print(f" promoted: {promoted_flag} ({ver_label} default book: {def_book}) | offline daily cache | "
+          f"{args.start} -> {args.end}")
+    print(line)
+    cards, years, attrib, stress = {}, None, {}, {}
+    for name, w0, w1, which in windows:
+        if which not in ctxs:
+            ctxs[which] = ctx_for(design_end if which == "lock" else args.end)
+        ctx = ctxs[which]
+        res = VB.run_window(ctx, spec, w0, w1, rt_bps=rt, borrow_bps=over.get("borrow_bps"), idle=over.get("idle"))
+        m = book_metrics(res)
+        cards[name] = {"window": [w0, w1], **m}
+        attrib[name] = book_sleeve_attribution(res).to_dict("records")
+        print(f"  [{name.upper()}] {w0} -> {w1}: P&L ${m['pnl']:+,.0f} | CAGR {m['cagr']:+.2f}% | MaxDD "
+              f"${m['maxdd_usd']:,.0f} ({m['maxdd']:.2f}%) | Sharpe {m['sharpe']:.2f} | Sortino {m['sortino']:.2f} | "
+              f"Calmar {m['calmar']:.2f} | PF {m['pf']:.2f} | trades {m['trades']}")
+        print(f"      long n={m['long_n']} {m['long_R']:+.1f} R ${m['long_pnl']:+,.0f} | short n={m['short_n']} "
+              f"hedge legs n={m['hedge_n']} ${m['hedge_pnl']:+,.0f} | overlay ${m['overlay_pnl']:+,.0f} | short side "
+              f"${m['short_pnl']:+,.0f} | borrow ${m['borrow_usd']:,.0f} | interest ${m['interest_usd']:,.0f} | "
+              f"gross avg/max {m['avg_gross']:.2f}/{m['max_gross']:.2f}x | net avg {m['avg_net']:+.2f}x")
+        if name == "full":
+            years = book_year_table(res)
+    if years is not None:
+        print("  calendar years (full run): " + " | ".join(
+            f"{int(r.year)} {r.ret_pct:+.1f}% (L ${r.long_pnl:+,.0f} / S ${r.short_pnl:+,.0f})" for r in years.itertuples()))
+    if args.cost_stress or config.profile_setting(args.profile, "cost_stress", False):
+        print("\n COST + BORROW STRESS (same books re-costed)")
+        for rt_ in config.COST_STRESS_ROUND_TRIP_BPS:
+            for bb in config.V2_BORROW_STRESS_BPS:
+                row = {}
+                for name, w0, w1, which in windows:
+                    r = VB.run_window(ctxs[which], spec, w0, w1, rt_bps=rt_, borrow_bps=bb, idle=over.get("idle"))
+                    mm = book_metrics(r)
+                    row[name] = {k: mm[k] for k in ("pnl", "cagr", "sharpe", "calmar", "maxdd", "maxdd_usd")}
+                stress[f"{rt_:g}bps_rt_{bb:g}bps_borrow"] = row
+                print(f"  {rt_:>4g} bps RT / {bb:>4g} bps borrow | " + " | ".join(
+                    f"{k}: ${v['pnl']:+,.0f} Sharpe {v['sharpe']:.2f} MaxDD {v['maxdd']:.1f}%" for k, v in row.items()))
+    print(line)
+    config.SIGNALS_DIR.mkdir(parents=True, exist_ok=True)
+    out = {"run": {"profile": args.profile, "spec": spec, "promoted": promoted_flag, "start": args.start,
+                   "end": args.end, "keys_available": config.KEYS_AVAILABLE, "runtime_sec": round(time.time() - t0, 1)},
+           "scorecards": cards, "attribution": attrib, "cost_stress": stress,
+           "years": years.to_dict("records") if years is not None else []}
+    path = config.SIGNALS_DIR / f"{tag}_summary.json"
+    path.write_text(json.dumps(out, indent=2, default=str))
+    print(f" wrote: {path}\n runtime {time.time() - t0:.1f}s")
+    return 0
+
+
+# --------------------------------------------------------------------------------------
 # Main
 # --------------------------------------------------------------------------------------
 def main(argv=None) -> int:
@@ -859,6 +1011,9 @@ def main(argv=None) -> int:
         args.offline = True
     if args.profile in config.MULTI_SLEEVE_PROFILES:
         return run_multi_sleeve(args)
+    if (args.profile in config.V2_BOOK_PROFILES or args.profile in config.V3_BOOK_PROFILES
+            or args.profile in config.V3B_BOOK_PROFILES or args.profile in config.V4_BOOK_PROFILES):
+        return run_v2_book(args)
 
     # ---- scanner profile + CLI overrides -------------------------------------------------------
     params = config.SCANNER_PROFILES[args.profile]
@@ -947,7 +1102,7 @@ def main(argv=None) -> int:
     loader = AlpacaLoader(config.ALPACA_API_KEY, config.ALPACA_SECRET_KEY, cache_dir=args.cache_dir,
                           feed=config.DATA_FEED, adjustment=config.DATA_ADJUSTMENT, offline=args.offline,
                           intraday_minutes=config.INTRADAY_FETCH_MINUTES, fmp_key=config.FMP_API_KEY,
-                          alpaca_daily_start=config.ALPACA_DAILY_HISTORY_START)
+                          alpaca_daily_start=config.ALPACA_DAILY_HISTORY_START, read_dirs=config.READ_ONLY_CACHE_DIRS)
     if use_llm and not config.LLM_API_KEY and not args.offline:
         logger.warning("no Gemini key: Phase 2 scores come from the cache only (news fetch and scoring skipped)")
     scorer = CatalystScorer(use_llm=use_llm, api_key=config.LLM_API_KEY,
@@ -960,7 +1115,8 @@ def main(argv=None) -> int:
     bars_1h, bars_1d = load_market_data(loader, symbols, fetch_start, args.end, args.refresh, daily_start=daily_start,
                                         need_1h=need_1h)
     vix_daily = load_vix_daily(config.VIX_CACHE_FILE, fred_key=config.FRED_KEY,
-                               fmp_key=config.FMP_API_KEY, refresh=args.refresh)
+                               fmp_key=config.FMP_API_KEY, refresh=args.refresh,
+                               read_fallback=config.SHARED_CACHE_DIR / "vix_daily.parquet")
 
     logger.info("scanning on %s bars", params.scan_timeframe)
     # The tactical sleeve keeps its daily ATR seeded at the 1H warm-up start, however much 1D history is loaded.
@@ -1098,7 +1254,10 @@ def main(argv=None) -> int:
     print(" wrote: " + "\n        ".join(paths_written))
     print(f" runtime {time.time() - t0:.1f}s")
     if args.verify_ready or use_llm or use_ml:
-        verify_pipeline_readiness(out, scorer.news_cache_file, ml=ml if use_ml else None, phase3_file=p3_path,
+        news_read = Path(scorer.news_cache_file)
+        if not news_read.is_file() and getattr(scorer.news_loader, "read_fallback", None) is not None:
+            news_read = Path(scorer.news_loader.read_fallback)     # v2: the shared v1 cache (read-only)
+        verify_pipeline_readiness(out, news_read, ml=ml if use_ml else None, phase3_file=p3_path,
                                   sleeve2=sleeve2, signal_mode=params.signal_mode)
 
     return 0

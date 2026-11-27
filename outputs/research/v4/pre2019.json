@@ -1,0 +1,503 @@
+{
+  "windows": {
+    "R2macro (sma50, vix>=18)": {
+      "2007-2018": {
+        "span": [
+          "2007-01-03",
+          "2018-12-31"
+        ],
+        "on_pct": 10.562914,
+        "active_sessions": 319,
+        "episodes": 80,
+        "overlay_ret_pa_pct": -0.796886,
+        "overlay_total_pct": -9.549987,
+        "proxy_sharpe_base": 0.445891,
+        "proxy_sharpe": 0.480092,
+        "proxy_dsharpe": 0.034202,
+        "proxy_maxdd_base": -31.529118,
+        "proxy_maxdd": -25.954771,
+        "proxy_calmar_base": 0.124335,
+        "proxy_calmar": 0.127215,
+        "fwd5_on_pct": 0.294546,
+        "fwd5_off_pct": 0.145852,
+        "fwd10_on_pct": 0.340883,
+        "fwd10_off_pct": 0.32108,
+        "fwd20_on_pct": 0.324078,
+        "fwd20_off_pct": 0.704561
+      },
+      "2010-2018 (ex-GFC)": {
+        "span": [
+          "2010-01-04",
+          "2018-12-31"
+        ],
+        "on_pct": 7.376325,
+        "active_sessions": 167,
+        "episodes": 44,
+        "overlay_ret_pa_pct": -1.149873,
+        "overlay_total_pct": -10.330606,
+        "proxy_sharpe_base": 0.817052,
+        "proxy_sharpe": 0.768368,
+        "proxy_dsharpe": -0.048683,
+        "proxy_maxdd_base": -10.293801,
+        "proxy_maxdd": -11.434165,
+        "proxy_calmar_base": 0.57223,
+        "proxy_calmar": 0.415747,
+        "fwd5_on_pct": 0.8613,
+        "fwd5_off_pct": 0.180316,
+        "fwd10_on_pct": 1.545496,
+        "fwd10_off_pct": 0.379649,
+        "fwd20_on_pct": 2.600329,
+        "fwd20_off_pct": 0.849332
+      },
+      "GFC 2007-07..2009-06": {
+        "span": [
+          "2007-07-02",
+          "2009-06-30"
+        ],
+        "on_pct": 30.15873,
+        "active_sessions": 152,
+        "episodes": 36,
+        "overlay_ret_pa_pct": 0.39031,
+        "overlay_total_pct": 0.78062,
+        "proxy_sharpe_base": -0.475445,
+        "proxy_sharpe": -0.714561,
+        "proxy_dsharpe": -0.239117,
+        "proxy_maxdd_base": -31.529118,
+        "proxy_maxdd": -25.954771,
+        "proxy_calmar_base": -0.29122,
+        "proxy_calmar": -0.308967,
+        "fwd5_on_pct": -0.309494,
+        "fwd5_off_pct": -0.426894,
+        "fwd10_on_pct": -0.903355,
+        "fwd10_off_pct": -0.766218,
+        "fwd20_on_pct": -1.922223,
+        "fwd20_off_pct": -1.293364
+      },
+      "2010-2012": {
+        "span": [
+          "2010-01-04",
+          "2012-12-31"
+        ],
+        "on_pct": 10.875332,
+        "active_sessions": 82,
+        "episodes": 26,
+        "overlay_ret_pa_pct": -4.411849,
+        "overlay_total_pct": -13.200531,
+        "proxy_sharpe_base": 0.685836,
+        "proxy_sharpe": 0.22297,
+        "proxy_dsharpe": -0.462866,
+        "proxy_maxdd_base": -10.293801,
+        "proxy_maxdd": -11.434165,
+        "proxy_calmar_base": 0.570663,
+        "proxy_calmar": 0.1237,
+        "fwd5_on_pct": 1.136044,
+        "fwd5_off_pct": 0.127836,
+        "fwd10_on_pct": 1.518338,
+        "fwd10_off_pct": 0.334054,
+        "fwd20_on_pct": 3.116067,
+        "fwd20_off_pct": 0.724308
+      },
+      "2013-2014": {
+        "span": [
+          "2013-01-02",
+          "2014-12-31"
+        ],
+        "on_pct": 1.587302,
+        "active_sessions": 8,
+        "episodes": 2,
+        "overlay_ret_pa_pct": -0.20462,
+        "overlay_total_pct": -0.409239,
+        "proxy_sharpe_base": 1.83693,
+        "proxy_sharpe": 1.87907,
+        "proxy_dsharpe": 0.04214,
+        "proxy_maxdd_base": -4.664515,
+        "proxy_maxdd": -2.721656,
+        "proxy_calmar_base": 2.240927,
+        "proxy_calmar": 3.762723,
+        "fwd5_on_pct": 2.463113,
+        "fwd5_off_pct": 0.350131,
+        "fwd10_on_pct": 5.33733,
+        "fwd10_off_pct": 0.685769,
+        "fwd20_on_pct": 8.081783,
+        "fwd20_off_pct": 1.360412
+      },
+      "2015": {
+        "span": [
+          "2015-01-02",
+          "2015-12-31"
+        ],
+        "on_pct": 6.746032,
+        "active_sessions": 17,
+        "episodes": 4,
+        "overlay_ret_pa_pct": 1.469024,
+        "overlay_total_pct": 1.469024,
+        "proxy_sharpe_base": 0.027586,
+        "proxy_sharpe": 0.265603,
+        "proxy_dsharpe": 0.238017,
+        "proxy_maxdd_base": -6.042417,
+        "proxy_maxdd": -3.885756,
+        "proxy_calmar_base": -0.016719,
+        "proxy_calmar": 0.386015,
+        "fwd5_on_pct": 1.326342,
+        "fwd5_off_pct": -0.089783,
+        "fwd10_on_pct": 2.236884,
+        "fwd10_off_pct": -0.223212,
+        "fwd20_on_pct": 2.318169,
+        "fwd20_off_pct": -0.403034
+      },
+      "2016-2017": {
+        "span": [
+          "2016-01-04",
+          "2017-12-29"
+        ],
+        "on_pct": 4.17495,
+        "active_sessions": 21,
+        "episodes": 3,
+        "overlay_ret_pa_pct": -1.248634,
+        "overlay_total_pct": -2.492312,
+        "proxy_sharpe_base": 1.743796,
+        "proxy_sharpe": 1.725905,
+        "proxy_dsharpe": -0.017891,
+        "proxy_maxdd_base": -4.791405,
+        "proxy_maxdd": -3.411231,
+        "proxy_calmar_base": 1.826638,
+        "proxy_calmar": 2.179824,
+        "fwd5_on_pct": 1.593828,
+        "fwd5_off_pct": 0.305816,
+        "fwd10_on_pct": 2.726955,
+        "fwd10_off_pct": 0.684864,
+        "fwd20_on_pct": 3.527843,
+        "fwd20_off_pct": 1.585427
+      },
+      "2018": {
+        "span": [
+          "2018-01-02",
+          "2018-12-31"
+        ],
+        "on_pct": 15.537849,
+        "active_sessions": 39,
+        "episodes": 9,
+        "overlay_ret_pa_pct": 4.319594,
+        "overlay_total_pct": 4.302453,
+        "proxy_sharpe_base": -0.211568,
+        "proxy_sharpe": 0.340459,
+        "proxy_dsharpe": 0.552027,
+        "proxy_maxdd_base": -9.839413,
+        "proxy_maxdd": -4.613419,
+        "proxy_calmar_base": -0.220894,
+        "proxy_calmar": 0.487875,
+        "fwd5_on_pct": -0.863182,
+        "fwd5_off_pct": -0.03657,
+        "fwd10_on_pct": -0.68457,
+        "fwd10_off_pct": -0.217697,
+        "fwd20_on_pct": -1.982541,
+        "fwd20_off_pct": -0.251015
+      }
+    },
+    "V1_tsgate_eq50": {
+      "2007-2018": {
+        "span": [
+          "2007-01-03",
+          "2018-12-31"
+        ],
+        "on_pct": 7.152318,
+        "active_sessions": 216,
+        "episodes": 63,
+        "overlay_ret_pa_pct": -0.241164,
+        "overlay_total_pct": -2.890137,
+        "proxy_sharpe_base": 0.445891,
+        "proxy_sharpe": 0.53622,
+        "proxy_dsharpe": 0.090329,
+        "proxy_maxdd_base": -31.529118,
+        "proxy_maxdd": -26.302927,
+        "proxy_calmar_base": 0.124335,
+        "proxy_calmar": 0.146622,
+        "fwd5_on_pct": 0.305092,
+        "fwd5_off_pct": 0.15052,
+        "fwd10_on_pct": 0.166727,
+        "fwd10_off_pct": 0.334662,
+        "fwd20_on_pct": 0.379737,
+        "fwd20_off_pct": 0.687054
+      },
+      "2010-2018 (ex-GFC)": {
+        "span": [
+          "2010-01-04",
+          "2018-12-31"
+        ],
+        "on_pct": 4.54947,
+        "active_sessions": 103,
+        "episodes": 32,
+        "overlay_ret_pa_pct": -0.550244,
+        "overlay_total_pct": -4.943465,
+        "proxy_sharpe_base": 0.817052,
+        "proxy_sharpe": 0.83509,
+        "proxy_dsharpe": 0.018038,
+        "proxy_maxdd_base": -10.293801,
+        "proxy_maxdd": -9.484681,
+        "proxy_calmar_base": 0.57223,
+        "proxy_calmar": 0.566086,
+        "fwd5_on_pct": 0.630831,
+        "fwd5_off_pct": 0.210935,
+        "fwd10_on_pct": 1.385908,
+        "fwd10_off_pct": 0.420598,
+        "fwd20_on_pct": 2.445259,
+        "fwd20_off_pct": 0.904585
+      },
+      "GFC 2007-07..2009-06": {
+        "span": [
+          "2007-07-02",
+          "2009-06-30"
+        ],
+        "on_pct": 22.420635,
+        "active_sessions": 113,
+        "episodes": 31,
+        "overlay_ret_pa_pct": 1.026664,
+        "overlay_total_pct": 2.053328,
+        "proxy_sharpe_base": -0.475445,
+        "proxy_sharpe": -0.625544,
+        "proxy_dsharpe": -0.150099,
+        "proxy_maxdd_base": -31.529118,
+        "proxy_maxdd": -26.302927,
+        "proxy_calmar_base": -0.29122,
+        "proxy_calmar": -0.284611,
+        "fwd5_on_pct": 0.022592,
+        "fwd5_off_pct": -0.511157,
+        "fwd10_on_pct": -0.847458,
+        "fwd10_off_pct": -0.796051,
+        "fwd20_on_pct": -1.265369,
+        "fwd20_off_pct": -1.545922
+      },
+      "2010-2012": {
+        "span": [
+          "2010-01-04",
+          "2012-12-31"
+        ],
+        "on_pct": 5.437666,
+        "active_sessions": 41,
+        "episodes": 11,
+        "overlay_ret_pa_pct": -1.766707,
+        "overlay_total_pct": -5.286099,
+        "proxy_sharpe_base": 0.685836,
+        "proxy_sharpe": 0.547808,
+        "proxy_dsharpe": -0.138028,
+        "proxy_maxdd_base": -10.293801,
+        "proxy_maxdd": -9.484681,
+        "proxy_calmar_base": 0.570663,
+        "proxy_calmar": 0.43293,
+        "fwd5_on_pct": 0.487753,
+        "fwd5_off_pct": 0.223091,
+        "fwd10_on_pct": 0.944789,
+        "fwd10_off_pct": 0.435135,
+        "fwd20_on_pct": 2.678892,
+        "fwd20_off_pct": 0.886982
+      },
+      "2013-2014": {
+        "span": [
+          "2013-01-02",
+          "2014-12-31"
+        ],
+        "on_pct": 1.587302,
+        "active_sessions": 8,
+        "episodes": 2,
+        "overlay_ret_pa_pct": -0.20462,
+        "overlay_total_pct": -0.409239,
+        "proxy_sharpe_base": 1.83693,
+        "proxy_sharpe": 1.87907,
+        "proxy_dsharpe": 0.04214,
+        "proxy_maxdd_base": -4.664515,
+        "proxy_maxdd": -2.721656,
+        "proxy_calmar_base": 2.240927,
+        "proxy_calmar": 3.762723,
+        "fwd5_on_pct": 2.463113,
+        "fwd5_off_pct": 0.350131,
+        "fwd10_on_pct": 5.33733,
+        "fwd10_off_pct": 0.685769,
+        "fwd20_on_pct": 8.081783,
+        "fwd20_off_pct": 1.360412
+      },
+      "2015": {
+        "span": [
+          "2015-01-02",
+          "2015-12-31"
+        ],
+        "on_pct": 5.555556,
+        "active_sessions": 14,
+        "episodes": 4,
+        "overlay_ret_pa_pct": 0.185153,
+        "overlay_total_pct": 0.185153,
+        "proxy_sharpe_base": 0.027586,
+        "proxy_sharpe": 0.0628,
+        "proxy_dsharpe": 0.035213,
+        "proxy_maxdd_base": -6.042417,
+        "proxy_maxdd": -4.729034,
+        "proxy_calmar_base": -0.016719,
+        "proxy_calmar": 0.041867,
+        "fwd5_on_pct": 1.079444,
+        "fwd5_off_pct": -0.057409,
+        "fwd10_on_pct": 1.825337,
+        "fwd10_off_pct": -0.167994,
+        "fwd20_on_pct": 1.37147,
+        "fwd20_off_pct": -0.313044
+      },
+      "2016-2017": {
+        "span": [
+          "2016-01-04",
+          "2017-12-29"
+        ],
+        "on_pct": 2.186879,
+        "active_sessions": 11,
+        "episodes": 5,
+        "overlay_ret_pa_pct": -1.453397,
+        "overlay_total_pct": -2.901027,
+        "proxy_sharpe_base": 1.743796,
+        "proxy_sharpe": 1.565356,
+        "proxy_dsharpe": -0.17844,
+        "proxy_maxdd_base": -4.791405,
+        "proxy_maxdd": -4.797263,
+        "proxy_calmar_base": 1.826638,
+        "proxy_calmar": 1.501297,
+        "fwd5_on_pct": 2.177873,
+        "fwd5_off_pct": 0.318938,
+        "fwd10_on_pct": 2.955745,
+        "fwd10_off_pct": 0.721255,
+        "fwd20_on_pct": 3.500681,
+        "fwd20_off_pct": 1.625514
+      },
+      "2018": {
+        "span": [
+          "2018-01-02",
+          "2018-12-31"
+        ],
+        "on_pct": 11.553785,
+        "active_sessions": 29,
+        "episodes": 10,
+        "overlay_ret_pa_pct": 3.481564,
+        "overlay_total_pct": 3.467748,
+        "proxy_sharpe_base": -0.211568,
+        "proxy_sharpe": 0.219982,
+        "proxy_dsharpe": 0.43155,
+        "proxy_maxdd_base": -9.839413,
+        "proxy_maxdd": -4.93666,
+        "proxy_calmar_base": -0.220894,
+        "proxy_calmar": 0.280012,
+        "fwd5_on_pct": -0.706257,
+        "fwd5_off_pct": -0.09077,
+        "fwd10_on_pct": -0.461377,
+        "fwd10_off_pct": -0.256908,
+        "fwd20_on_pct": -0.757724,
+        "fwd20_off_pct": -0.390486
+      }
+    }
+  },
+  "grid": [
+    {
+      "sma": 40,
+      "vix_min": 15.0,
+      "overlay_pa_0718": 0.101125,
+      "overlay_pa_1018": -0.452942,
+      "dsharpe_0718": 0.155101,
+      "on_pct": 11.821192
+    },
+    {
+      "sma": 40,
+      "vix_min": 18.0,
+      "overlay_pa_0718": 0.192021,
+      "overlay_pa_1018": -0.371129,
+      "dsharpe_0718": 0.165128,
+      "on_pct": 10.927152
+    },
+    {
+      "sma": 40,
+      "vix_min": 21.0,
+      "overlay_pa_0718": -0.152624,
+      "overlay_pa_1018": -0.71289,
+      "dsharpe_0718": 0.108626,
+      "on_pct": 9.503311
+    },
+    {
+      "sma": 50,
+      "vix_min": 15.0,
+      "overlay_pa_0718": -0.829102,
+      "overlay_pa_1018": -1.192846,
+      "dsharpe_0718": 0.031204,
+      "on_pct": 11.225166
+    },
+    {
+      "sma": 50,
+      "vix_min": 18.0,
+      "overlay_pa_0718": -0.796886,
+      "overlay_pa_1018": -1.149873,
+      "dsharpe_0718": 0.034202,
+      "on_pct": 10.562914
+    },
+    {
+      "sma": 50,
+      "vix_min": 21.0,
+      "overlay_pa_0718": -0.772081,
+      "overlay_pa_1018": -1.22041,
+      "dsharpe_0718": 0.029382,
+      "on_pct": 9.503311
+    },
+    {
+      "sma": 63,
+      "vix_min": 15.0,
+      "overlay_pa_0718": -0.942205,
+      "overlay_pa_1018": -1.330893,
+      "dsharpe_0718": 0.017405,
+      "on_pct": 10.364238
+    },
+    {
+      "sma": 63,
+      "vix_min": 18.0,
+      "overlay_pa_0718": -1.045657,
+      "overlay_pa_1018": -1.46889,
+      "dsharpe_0718": 0.002208,
+      "on_pct": 10.066225
+    },
+    {
+      "sma": 63,
+      "vix_min": 21.0,
+      "overlay_pa_0718": -0.999476,
+      "overlay_pa_1018": -1.419114,
+      "dsharpe_0718": 0.000884,
+      "on_pct": 9.039735
+    }
+  ],
+  "v1_neighbours": [
+    {
+      "neighbour": "N_curve-0.05",
+      "overlay_pa_0718": -0.413476,
+      "overlay_pa_1018": -0.69087,
+      "dsharpe_0718": 0.079328
+    },
+    {
+      "neighbour": "N_curve+0.05",
+      "overlay_pa_0718": -0.842986,
+      "overlay_pa_1018": -0.798131,
+      "dsharpe_0718": -0.016981
+    },
+    {
+      "neighbour": "N_ema10",
+      "overlay_pa_0718": -1.508006,
+      "overlay_pa_1018": -0.949219,
+      "dsharpe_0718": -0.070975
+    },
+    {
+      "neighbour": "N_sma38",
+      "overlay_pa_0718": -0.381405,
+      "overlay_pa_1018": -0.711026,
+      "dsharpe_0718": 0.070018
+    },
+    {
+      "neighbour": "N_sma63",
+      "overlay_pa_0718": -0.162337,
+      "overlay_pa_1018": -0.527101,
+      "dsharpe_0718": 0.097733
+    }
+  ],
+  "macro_last": "2018-12-31",
+  "reading": {
+    "R2macro (sma50, vix>=18)": false,
+    "V1_tsgate_eq50": false
+  }
+}

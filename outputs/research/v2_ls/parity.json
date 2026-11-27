@@ -1,0 +1,217 @@
+{
+  "rows": [
+    {
+      "window": "2019-2023",
+      "metric": "cagr",
+      "v1_published": 7.38,
+      "v2": 7.378335969351846,
+      "ok": true
+    },
+    {
+      "window": "2019-2023",
+      "metric": "maxdd",
+      "v1_published": -29.71,
+      "v2": -29.70605418733676,
+      "ok": true
+    },
+    {
+      "window": "2019-2023",
+      "metric": "maxdd_usd",
+      "v1_published": -34940,
+      "v2": -34939.7729621304,
+      "ok": true
+    },
+    {
+      "window": "2019-2023",
+      "metric": "sharpe",
+      "v1_published": 0.59,
+      "v2": 0.5886864866067755,
+      "ok": true
+    },
+    {
+      "window": "2019-2023",
+      "metric": "calmar",
+      "v1_published": 0.25,
+      "v2": 0.24837818994139982,
+      "ok": true
+    },
+    {
+      "window": "2019-2023",
+      "metric": "pnl",
+      "v1_published": 42634,
+      "v2": 42634.17848516867,
+      "ok": true
+    },
+    {
+      "window": "2019-2023",
+      "metric": "trades",
+      "v1_published": 258,
+      "v2": 258,
+      "ok": true
+    },
+    {
+      "window": "2024-2026",
+      "metric": "cagr",
+      "v1_published": 23.31,
+      "v2": 23.30897322737997,
+      "ok": true
+    },
+    {
+      "window": "2024-2026",
+      "metric": "maxdd",
+      "v1_published": -8.93,
+      "v2": -8.930143824561824,
+      "ok": true
+    },
+    {
+      "window": "2024-2026",
+      "metric": "maxdd_usd",
+      "v1_published": -12910,
+      "v2": -12909.658781871723,
+      "ok": true
+    },
+    {
+      "window": "2024-2026",
+      "metric": "sharpe",
+      "v1_published": 1.77,
+      "v2": 1.7683991585178953,
+      "ok": true
+    },
+    {
+      "window": "2024-2026",
+      "metric": "calmar",
+      "v1_published": 2.61,
+      "v2": 2.6101453330762756,
+      "ok": true
+    },
+    {
+      "window": "2024-2026",
+      "metric": "pnl",
+      "v1_published": 80760,
+      "v2": 80759.86812861924,
+      "ok": true
+    },
+    {
+      "window": "2024-2026",
+      "metric": "trades",
+      "v1_published": 141,
+      "v2": 141,
+      "ok": true
+    },
+    {
+      "window": "2021-2026",
+      "metric": "cagr",
+      "v1_published": 15.24,
+      "v2": 15.235946440167524,
+      "ok": true
+    },
+    {
+      "window": "2021-2026",
+      "metric": "maxdd",
+      "v1_published": -12.01,
+      "v2": -12.010626790938298,
+      "ok": true
+    },
+    {
+      "window": "2021-2026",
+      "metric": "sharpe",
+      "v1_published": 1.28,
+      "v2": 1.2842830753523549,
+      "ok": true
+    },
+    {
+      "window": "2021-2026",
+      "metric": "calmar",
+      "v1_published": 1.27,
+      "v2": 1.268538828603237,
+      "ok": true
+    },
+    {
+      "window": "2021-2026",
+      "metric": "pnl",
+      "v1_published": 128200,
+      "v2": 128199.50398284206,
+      "ok": true
+    },
+    {
+      "window": "2021-2026",
+      "metric": "trades",
+      "v1_published": 270,
+      "v2": 270,
+      "ok": true
+    },
+    {
+      "window": "2019-2026",
+      "metric": "cagr",
+      "v1_published": 12.79,
+      "v2": 12.7851349707923,
+      "ok": true
+    },
+    {
+      "window": "2019-2026",
+      "metric": "maxdd",
+      "v1_published": -29.71,
+      "v2": -29.70605418733676,
+      "ok": true
+    },
+    {
+      "window": "2019-2026",
+      "metric": "sharpe",
+      "v1_published": 0.98,
+      "v2": 0.9784040302811639,
+      "ok": true
+    },
+    {
+      "window": "2019-2026",
+      "metric": "sortino",
+      "v1_published": 1.56,
+      "v2": 1.5592917472524903,
+      "ok": true
+    },
+    {
+      "window": "2019-2026",
+      "metric": "calmar",
+      "v1_published": 0.43,
+      "v2": 0.4303881925941685,
+      "ok": true
+    },
+    {
+      "window": "2019-2026",
+      "metric": "pnl",
+      "v1_published": 156365,
+      "v2": 156365.28100189345,
+      "ok": true
+    },
+    {
+      "window": "2019-2026",
+      "metric": "pf",
+      "v1_published": 1.58,
+      "v2": 1.5836214278802256,
+      "ok": true
+    },
+    {
+      "window": "2019-2026",
+      "metric": "trades",
+      "v1_published": 402,
+      "v2": 402,
+      "ok": true
+    },
+    {
+      "window": "2019-2026 idle none",
+      "metric": "cagr",
+      "v1_published": 11.14,
+      "v2": 11.141394977903918,
+      "ok": true
+    },
+    {
+      "window": "2019-2026 idle none",
+      "metric": "sharpe",
+      "v1_published": 0.87,
+      "v2": 0.8667895873010972,
+      "ok": true
+    }
+  ],
+  "all_ok": true,
+  "cv1_lock_daily_max_abs_diff_usd": 2.9103830456733704e-11,
+  "run": "2026-11-21 14:16:14 PST"
+}

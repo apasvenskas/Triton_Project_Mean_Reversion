@@ -1,0 +1,464 @@
+{
+  "title": "Project Trident v4_final - L1 + R2 overfitting / survivorship / live-readiness audit",
+  "created": "2026-11-25 13:01:00 PST",
+  "code_sha16": {
+    "research/v4_audit_lab.py": "3a3d8ae3ea5b3e45",
+    "research/v4_stats.py": "39a395a076b5e6f1",
+    "backtest/portfolio_sim.py": "bc77514f929816d6",
+    "backtest/ls_book.py": "d685a753b0cb5bff",
+    "backtest/v3b_book.py": "91fb2dcb605f3fca",
+    "backtest/triple_barrier_engine.py": "2b065e46c332781c",
+    "features/market_regime.py": "a398de18501f6fe7",
+    "features/regime_v3b.py": "77bee110e0a06e13",
+    "features/divergence_scanner.py": "8b89b00813e82efa",
+    "research/v2_common.py": "059aeb5bb646fd0f",
+    "config.py": "7120b0e7e1a1df38",
+    "main.py": "415e9050f7327989",
+    "tests/test_v4_final.py": "11987965f510ce2d"
+  },
+  "data": {
+    "daily_cache": "../data/cache (read only)",
+    "macro_cache": "v4_final/data/cache/macro_regime.parquet",
+    "macro_sha16": "03a4a43dc01db452",
+    "end": "2026-10-30"
+  },
+  "frozen_specs": {
+    "L0": {
+      "max_concurrent_positions": 10,
+      "max_per_sector": 2,
+      "max_new_per_sector_per_bar": null
+    },
+    "L1": {
+      "max_concurrent_positions": 10,
+      "max_per_sector": 2,
+      "max_new_per_sector_per_bar": 1
+    },
+    "R2": {
+      "regime": {
+        "trend_sma": 50,
+        "slope_lookback": 10,
+        "chop_period": 14,
+        "chop_threshold": 55.0,
+        "breadth_sma": 50,
+        "bull_breadth_min": 0.5,
+        "bear_breadth_max": 0.45,
+        "vix_sma": 10,
+        "vix_bear_min": 18.0,
+        "min_persist": 1
+      },
+      "active": "BEAR_ACTIVE",
+      "overlay": "equity_short",
+      "weight": 0.5,
+      "max_frac_equity": 0.5,
+      "band": 0.01,
+      "execution": "decided at close s-1, traded at open s"
+    },
+    "V1_tsgate_eq50": {
+      "signal": {
+        "family": "ts_gate",
+        "curve_min": 0.0,
+        "soft_width": 0.0,
+        "trend_sma": 50,
+        "slope_lookback": 10,
+        "require_trend": true,
+        "impulse": "sma10"
+      },
+      "weight": 0.5,
+      "max_frac_equity": 0.5
+    },
+    "R2macro_diagnostic": {
+      "type": "r2macro",
+      "weight": 0.5,
+      "vix_min": 18.0
+    },
+    "no_tuning": "none of these thresholds is changed by this audit"
+  },
+  "books": {
+    "L0": {
+      "caps": [
+        2,
+        null
+      ],
+      "overlay": null
+    },
+    "L1": {
+      "caps": [
+        2,
+        1
+      ],
+      "overlay": null
+    },
+    "L1+R2": {
+      "caps": [
+        2,
+        1
+      ],
+      "overlay": {
+        "type": "r2",
+        "weight": 0.5,
+        "sma": 50,
+        "vix_min": 18.0,
+        "breadth": 0.45
+      }
+    },
+    "L1+V1": {
+      "caps": [
+        2,
+        1
+      ],
+      "overlay": {
+        "type": "v1",
+        "weight": 0.5,
+        "sig": {
+          "family": "ts_gate",
+          "curve_min": 0.0,
+          "soft_width": 0.0,
+          "trend_sma": 50,
+          "slope_lookback": 10,
+          "require_trend": true,
+          "impulse": "sma10"
+        }
+      }
+    },
+    "L1+R2macro": {
+      "caps": [
+        2,
+        1
+      ],
+      "overlay": {
+        "type": "r2macro",
+        "weight": 0.5,
+        "vix_min": 18.0
+      }
+    }
+  },
+  "candidate_order": [
+    "L1+R2",
+    "L1+V1",
+    "L1"
+  ],
+  "windows": {
+    "2019-2020": [
+      "2019-01-02",
+      "2020-12-31"
+    ],
+    "2021-2023": [
+      "2021-01-04",
+      "2023-12-29"
+    ],
+    "2021-2026": [
+      "2021-01-04",
+      "2026-10-30"
+    ],
+    "2024-2026": [
+      "2024-01-02",
+      "2026-10-30"
+    ],
+    "2019-2026": [
+      "2019-01-02",
+      "2026-10-30"
+    ]
+  },
+  "calendar_years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "covid_exclusion": [
+    "2020-03-01",
+    "2020-04-30"
+  ],
+  "crash_2020_window": [
+    "2020-02-20",
+    "2020-04-30"
+  ],
+  "friction_scenarios": {
+    "base": {
+      "rt": 10.0,
+      "borrow": 100.0,
+      "idle": "tbill",
+      "idle_frac": 1.0,
+      "entry_lag": 0,
+      "ov_lag": 0
+    },
+    "base_none": {
+      "rt": 10.0,
+      "borrow": 100.0,
+      "idle": "none",
+      "idle_frac": 1.0,
+      "entry_lag": 0,
+      "ov_lag": 0
+    },
+    "realistic_none": {
+      "rt": 20.0,
+      "borrow": 200.0,
+      "idle": "none",
+      "idle_frac": 1.0,
+      "entry_lag": 0,
+      "ov_lag": 0
+    },
+    "realistic_sweep80": {
+      "rt": 20.0,
+      "borrow": 200.0,
+      "idle": "tbill",
+      "idle_frac": 0.8,
+      "entry_lag": 0,
+      "ov_lag": 0
+    },
+    "realistic_slip_none": {
+      "rt": 30.0,
+      "borrow": 200.0,
+      "idle": "none",
+      "idle_frac": 1.0,
+      "entry_lag": 0,
+      "ov_lag": 0
+    },
+    "adverse": {
+      "rt": 30.0,
+      "borrow": 300.0,
+      "idle": "none",
+      "idle_frac": 1.0,
+      "entry_lag": 0,
+      "ov_lag": 0
+    },
+    "adverse_lag": {
+      "rt": 30.0,
+      "borrow": 300.0,
+      "idle": "none",
+      "idle_frac": 1.0,
+      "entry_lag": 1,
+      "ov_lag": 1
+    }
+  },
+  "tests": {
+    "A1_window_year_stability": "4 books x 5 windows x 7 scenarios; calendar-year table from the 2019-2026 run",
+    "A2_single_episode": "ex-2020-03/04 metrics; top-1 / top-3 overlay episodes zeroed (re-simulated); top-1 / top-3 long trades removed (re-simulated); share of the overlay P&L earned 2020-02-20..2020-04-30",
+    "A3_pre2019": "R2-macro (no breadth) and V1 on 2007-2018 SPY proxy (0.5 SPY + overlay, open-to-open, 5 bps / side, 100 bps borrow); windows 2007-2018, 2010-2018 (ex-GFC), GFC 2007-07..2009-06, 2010-2012, 2013-2014, 2015, 2016-2017, 2018; R2-macro grid sma {40,50,63} x vix_min {15,18,21}; reading: positive expected value iff overlay %/yr > 0 on 2007-2018 AND 2010-2018",
+    "A4_plateau": {
+      "L1_caps": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "R2_one_at_a_time": {
+        "weight": [
+          0.25,
+          0.375,
+          0.5,
+          0.625
+        ],
+        "sma": [
+          40,
+          50,
+          63
+        ],
+        "vix_min": [
+          15.0,
+          18.0,
+          21.0
+        ],
+        "breadth": [
+          0.4,
+          0.45,
+          0.5
+        ]
+      },
+      "V1": {
+        "N_curve-0.05": {
+          "curve_min": -0.05
+        },
+        "N_curve+0.05": {
+          "curve_min": 0.05
+        },
+        "N_ema10": {
+          "impulse": "ema10"
+        },
+        "N_sma38": {
+          "trend_sma": 38
+        },
+        "N_sma63": {
+          "trend_sma": 63
+        }
+      },
+      "V1_weight": [
+        0.375
+      ],
+      "pbo_universe": "L0, L1-cap grid solo (6), L1-cap grid x R2 centre (6), full R2 grid on L1 (108), V1 centre + neighbours on L1 (7); duplicates by identical return series removed"
+    },
+    "A5_nulls": {
+      "bootstrap": {
+        "draws": 2000,
+        "mean_block": 10,
+        "sensitivity_blocks": [
+          5,
+          20
+        ],
+        "seed": 20261125,
+        "paired_differences": [
+          "L1+R2 - L1",
+          "L1+R2 - L0",
+          "L1+V1 - L1"
+        ]
+      },
+      "permutation": {
+        "draws": 1000,
+        "kind": "circular shift of the session hedge ratio inside 2019-2026, offsets U[21, m-21]",
+        "statistic": "base_none Sharpe 2019-2026",
+        "books": [
+          "L1+R2",
+          "L1+V1"
+        ],
+        "seed": 20261125
+      },
+      "dsr": "Bailey & Lopez de Prado 2014 on base_none daily returns; N and V per G4; sensitivity N in {50, 100, 200, counted}",
+      "pbo": {
+        "method": "CSCV",
+        "blocks": 16,
+        "metric": "Sharpe",
+        "flag": "PBO > 0.5 = overfit warning"
+      }
+    },
+    "B_survivorship": {
+      "pit_check": "data/universe/wide_pit.csv, ../data/universe, env / .env keys",
+      "drop_top_k": "k in {3, 5} symbols ranked by L1 base 2019-2026 long P&L; removed from trading AND breadth; all 4 books re-run (base, realistic_none)",
+      "distress_mc": {
+        "books": [
+          "L1",
+          "L1+R2",
+          "L1+V1"
+        ],
+        "rates_per_year_of_85": [
+          0.02,
+          0.03
+        ],
+        "pools": [
+          "all",
+          "panic_hammer"
+        ],
+        "draws": 300,
+        "loss_uniform": [
+          0.4,
+          0.7
+        ],
+        "seed": 20261125,
+        "mechanics": "per calendar year K ~ Poisson(rate x 85 x year fraction) taken long trades (same draws for all books) get exit price = entry x (1 - L) at their exit time"
+      },
+      "adversarial": "per year ceil(rate x 85 x year fraction) worst-net_R trades of the pool -> loss 0.55",
+      "breaks_if": "median (or deterministic) 2019-2026 base CAGR <= 0 OR Sharpe < 0.5",
+      "breadth": "L1+R2 vs L1+R2macro sessions / P&L; share of macro-on sessions vetoed by breadth"
+    },
+    "C_realism": {
+      "fill_timing": "verify t+1 open entries; one-session-later entry (t+2 open) variant; mean close(t)->open(t+1) of taken trades",
+      "overlay_lag": "R2 / V1 one session later",
+      "h1_vs_1d": "entry_session >= 2020-08-03",
+      "accounting": "manifest, ex-div gap test, gross audit",
+      "truncation": [
+        "2020-06-30",
+        "2022-06-30",
+        "2024-06-28"
+      ]
+    }
+  },
+  "gates": {
+    "G1_code_causality_parity": {
+      "truncation": "for L1+R2 and L1+V1 at cut-offs 2020-06-30, 2022-06-30, 2024-06-28: every trade with exit < cut - 3d is identical (symbol, entry_ts, exit_ts, exit_reason, prices) between bars truncated at the cut and the full cache; overlay hedge ratio and R2 / V1 close signals identical on every session <= cut",
+      "fill_timing": "every taken L1 trade enters at the OPEN of the session after its signal session (entry_price == 1D open of entry_session); R2 ratio at session s == weight x 1[sub_regime_close(s-1) == BEAR_ACTIVE]",
+      "h1_vs_1d": "on candidates with entry_session in [2020-08-03, 2026-10-30] labelled on both 1D and 1H paths (identical barriers): mean net_R(1H) - mean net_R(1D) >= -0.05 R on common trades AND book Sharpe (base friction) with 1H labels >= Sharpe with 1D labels - 0.20, for the candidate book",
+      "accounting": "SPY bars total-return adjusted (manifest adjustment == 'all' for SPY_1D AND ex-dividend overnight gap test: median open/prev-close gap on 3rd-Friday quarter-end sessions minus median gap on other sessions > -0.175 pp, the midpoint between 0 (adjusted) and ~-0.35 pp (unadjusted, SPY's quarterly dividend)); simulated max gross <= 2.0 + 0.10 (mark-to-market drift) in every base / realistic run; unit tests for short dividend, borrow and gross-cap accounting pass",
+      "unit_tests": "0 failed / 0 errors in the full v4_final pytest run (junit XML)"
+    },
+    "G2_real_trading_alpha": {
+      "scenario": "realistic_none (20 bps RT, 200 bps borrow, idle none, t+1 open entries)",
+      "sharpe_2019_2026_min": 0.75,
+      "sharpe_2021_2026_min": 0.9,
+      "cagr_2019_2026_gt": 0.0,
+      "cagr_2021_2026_gt": 0.0
+    },
+    "G3_not_single_event_or_parameter_mirage": {
+      "scenario": "base",
+      "excl_window": [
+        "2020-03-01",
+        "2020-04-30"
+      ],
+      "rule": "candidate Sharpe > L0 Sharpe AND candidate Calmar > L0 Calmar on 2019-2026 daily returns with 2020-03-01..2020-04-30 removed (metrics_from_returns, chained)",
+      "plateau_pass_share_min": 0.75,
+      "neighbour_pass_rule": "neighbour satisfies the same ex-Mar/Apr-2020 rule vs L0"
+    },
+    "G4_overfitting": {
+      "returns": "base_none (10 bps RT, 100 bps borrow, idle none) daily returns 2019-2026",
+      "dsr_min": 0.65,
+      "n_trials_min": 50,
+      "n_trials_rule": "max(50, prior confluence-family trials counted from v1-v3b artifacts + v4 configs)",
+      "var_sr_rule": "max(variance of daily Sharpe across the v4 PBO universe, variance of annualised 2019-2023 Sharpe across prior v2 / v3 / v3b design rows / 252)",
+      "bootstrap_p05_sharpe_gt": 0.0,
+      "bootstrap": "stationary, mean block 10, 2000 draws"
+    },
+    "G5_survivorship_honesty": {
+      "rule": "a point-in-time universe file (data/universe/wide_pit.csv or --universe-file) must exist AND the candidate must be re-run on it; otherwise G5 FAILS and V4_LIVE_ELIGIBLE = False (status PAPER_TRADE_AND_PIT_VALIDATION_REQUIRED if G1-G4 pass)"
+    }
+  },
+  "status_rule": {
+    "LIVE_ELIGIBLE": "first candidate (order L1+R2 > L1+V1 > L1) passing G1-G5",
+    "PAPER_TRADE_AND_PIT_VALIDATION_REQUIRED": "a candidate passes G1-G4 but G5 fails",
+    "PAPER_ONLY": "no candidate passes G1-G4; the primary candidate L1+R2 passes G1 and G2",
+    "NOT_ELIGIBLE": "no candidate passes G1-G4 and L1+R2 fails G1 or G2"
+  },
+  "trial_count_prior": {
+    "confluence_family": {
+      "crowding_cap_grid_books": 14,
+      "v2_ls_design_books": 26,
+      "v2_regime_design_books": 36,
+      "v2_regime_neighbours": 29,
+      "v3_design_books": 58,
+      "v3b_design_books": 23,
+      "v3b_neighbours": 36,
+      "v3b_macro_cal_grid": 12
+    },
+    "confluence_family_total": 234,
+    "sleeve1_family": {
+      "sleeve1_r1_barrier_grid": 48,
+      "sleeve1_r2_exit_variants": 15,
+      "sleeve1_r3_caps": 47,
+      "sleeve1_r5_filters": 6,
+      "sleeve1_liquidity": 4,
+      "sleeve1_shorts": 4
+    },
+    "project_total": 358,
+    "note": "lower bound: the external screen that produced gap_pead / panic_hammer saw 2019-2026 with an unknown number of trials, and ad-hoc runs that left no artifact are not counted"
+  },
+  "prior_sharpe_var": {
+    "n": 143,
+    "var_ann": 0.037760538926624405,
+    "var_daily": 0.00014984340843898574
+  },
+  "bias_disclosure": [
+    "2019-2026 was observed in v1, v2, v3 and v3b; L1 + R2 was itself assembled AFTER seeing the v3 informational L1 ablation (2019-2026 Sharpe 1.24) - this audit is a re-test of a post-hoc combination, not a clean holdout.",
+    "gap_pead / panic_hammer thresholds came from an external screen that saw 2019-2026.",
+    "config.UNIVERSE = 85 large caps that survived to 2026 (survivorship); R2 breadth is computed on them.",
+    "Before this file was written, one smoke run of the fork reproduced the PUBLISHED v3b L1 + R2 2019-2026 base numbers (Sharpe 1.24, P&L $190,668, MaxDD -11.21%) to confirm the fork; no new metric was computed.",
+    "Before this file was written, the v4 unit tests were run as code checks: synthetic accounting / statistics tests and the two real-cache causality tests (next-open entry timing; truncation invariance at 2022-06-30), which return booleans only. No performance metric of any v4 book was computed before pre-registration."
+  ],
+  "amendment_policy": "Gate thresholds, scenarios, books and candidate order are immutable. If evaluation code must be fixed after this file is written, the change, its reason and the new SHA-16 are appended to outputs/research/v4/prereg_amendments.json; the verdict lists every hash difference."
+}

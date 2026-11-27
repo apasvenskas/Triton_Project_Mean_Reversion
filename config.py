@@ -1,8 +1,14 @@
 """
-Project Trident - central configuration.
+Project Trident VERSION 2 - central configuration (long + short architecture).
 
-Edit parameters here; main.py CLI flags override a few of them per run.
-Credentials come from .env (project root first, then the parent Tesla-Stock-Analysis folder).
+Self-contained copy of the v1 configuration plus the v2 long/short profiles. Nothing outside
+Project_Trident/version_2/ is ever written by v2:
+
+    * market / VIX / news parquet caches are READ from the shared v1 cache  Project_Trident/data/cache  (read-only);
+    * anything v2 fetches or derives is WRITTEN to  version_2/data/cache  and  version_2/outputs  only.
+
+Credentials: version_2/.env, then Project_Trident/.env, then Project_Trident/../.env (Tesla-Stock-Analysis/.env).
+Earlier files win; secrets are never printed (KEYS_AVAILABLE holds booleans only).
 """
 from __future__ import annotations
 
@@ -11,28 +17,46 @@ import os
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from backtest.portfolio_sim import PortfolioSimParams
+from backtest.portfolio_sim import BookSimParams, PortfolioSimParams
 from backtest.triple_barrier_engine import BarrierParams, CostParams, PortfolioParams
 from features.divergence_scanner import ScannerParams
 
 # --------------------------------------------------------------------------------------
 # Paths & credentials
 # --------------------------------------------------------------------------------------
-PROJECT_ROOT = Path(__file__).resolve().parent
-PARENT_DIR = PROJECT_ROOT.parent
-DATA_CACHE_DIR = PROJECT_ROOT / "data" / "cache"
+PROJECT_ROOT = Path(__file__).resolve().parent            # .../Triton Mean-Reversion (standalone v4 repo)
+V1_ROOT = PROJECT_ROOT                                    # standalone repo: data/cache & outputs live here
+PARENT_DIR = PROJECT_ROOT.parent                          # optional parent folder fallback for .env
+SHARED_CACHE_DIR = V1_ROOT / "data" / "cache"             # local parquet caches
+V3_CACHE_DIR = PROJECT_ROOT / "data" / "cache"            # every new v3 cache file is written here
+V2_CACHE_DIR = V3_CACHE_DIR                               # alias kept for v2 compatibility tests
+DATA_CACHE_DIR = V3_CACHE_DIR                             # writable cache dir handed to the loaders
+READ_ONLY_CACHE_DIRS: List[Path] = [SHARED_CACHE_DIR]     # loaders fall back to these for reads (never written)
 SIGNALS_DIR = PROJECT_ROOT / "outputs" / "signals"
+RESEARCH_DIR = PROJECT_ROOT / "outputs" / "research"
+MACRO_REGIME_CACHE_FILE = V3_CACHE_DIR / "macro_regime.parquet"
+MACRO_REGIME_META_FILE = V3_CACHE_DIR / "macro_regime_meta.json"
 
 
-def _load_env() -> List[str]:
-    """Load .env from the project root, then the parent folder. Earlier files win (override=False)."""
+def read_cache_path(name: str) -> Path:
+    """Where a cache file is READ from: the v2 copy if it exists, else the shared v1 cache."""
+    own = V2_CACHE_DIR / name
+    return own if own.is_file() else SHARED_CACHE_DIR / name
+
+
+ENV_SEARCH_PATHS: List[Path] = [PROJECT_ROOT / ".env", V1_ROOT / ".env", PARENT_DIR / ".env"]
+
+
+def _load_env(paths: Optional[List[Path]] = None) -> List[str]:
+    """Load .env from version_2/, then Project_Trident/, then Project_Trident/../ (Tesla-Stock-Analysis).
+    Earlier files win (override=False). Returns the file paths loaded - never their contents."""
     loaded: List[str] = []
     try:
         from dotenv import load_dotenv
     except ImportError:
         return loaded
-    for p in (PROJECT_ROOT / ".env", PARENT_DIR / ".env"):
-        if p.is_file():
+    for p in (ENV_SEARCH_PATHS if paths is None else paths):
+        if Path(p).is_file():
             load_dotenv(p, override=False)
             loaded.append(str(p))
     return loaded
@@ -54,6 +78,11 @@ GEMINI_API_KEY = _env("GEMINI_API_KEY") or _env("LLM_API_KEY")  # Phase 2: Gemin
 LLM_API_KEY = GEMINI_API_KEY
 GEMINI_MODEL = _env("GEMINI_MODEL") or "gemini-3.8-flash"
 GEMINI_FALLBACK_MODEL = "gemini-2.5-flash"
+# Booleans only (safe to print / log). A key being present does not mean its host is reachable.
+KEYS_AVAILABLE: Dict[str, bool] = {
+    "ALPACA_API_KEY": bool(ALPACA_API_KEY), "ALPACA_SECRET_KEY": bool(ALPACA_SECRET_KEY),
+    "FMP_API_KEY": bool(FMP_API_KEY), "GEMINI_API_KEY": bool(_env("GEMINI_API_KEY")), "FRED_KEY": bool(FRED_KEY),
+}
 
 # --------------------------------------------------------------------------------------
 # Feature flags
@@ -65,9 +94,11 @@ RUN_BASELINE = True      # matched random-entry null with identical barrier geom
 # Phase 2: NLP / LLM Catalyst & Macro Settings
 NEWS_LOOKBACK_HOURS = 24
 MAX_NEWS_ARTICLES = 8
-NEWS_CACHE_FILE = DATA_CACHE_DIR / "news_candidates.parquet"
-CATALYST_CACHE_FILE = DATA_CACHE_DIR / "gemini_catalyst_scores.parquet"
-VIX_CACHE_FILE = DATA_CACHE_DIR / "vix_daily.parquet"
+# Cache files: the *_FILE paths are where v2 WRITES (version_2/data/cache); loaders read the v2 copy if it exists,
+# else the shared v1 file (read_cache_path) - so an offline v2 run reads v1's caches and never rewrites them.
+NEWS_CACHE_FILE = V2_CACHE_DIR / "news_candidates.parquet"
+CATALYST_CACHE_FILE = V2_CACHE_DIR / "gemini_catalyst_scores.parquet"
+VIX_CACHE_FILE = V2_CACHE_DIR / "vix_daily.parquet"
 NLP_PROMPT_VERSION = "v1"         # Sleeve 1. Part of the Gemini cache key: changing it voids gemini_catalyst_scores.parquet
 NLP_VETO_MODE = "refined"         # "refined" (Rule 1 distribution trap & Rule 2 thesis break/high mat bleed) or "none"
 NLP_VETO_SENTIMENT_MAX = -0.50
@@ -79,9 +110,9 @@ NLP_PROMPT_VERSION_LONGTERM = "v2_longterm"
 NLP_PROMPT_VERSIONS = (NLP_PROMPT_VERSION, NLP_PROMPT_VERSION_LONGTERM)
 NEWS_LOOKBACK_DAYS_LONGTERM = 21           # point-in-time news window [entry_ts - 21 days, entry_ts)
 MAX_NEWS_ARTICLES_LONGTERM = 20            # after ranking fundamental / earnings / balance-sheet headlines first
-NEWS_CACHE_FILE_LONGTERM = DATA_CACHE_DIR / "news_candidates_longterm.parquet"
-CATALYST_CACHE_FILE_LONGTERM = DATA_CACHE_DIR / "gemini_catalyst_scores_v2_longterm.parquet"
-FUNDAMENTALS_CACHE_FILE = DATA_CACHE_DIR / "fmp_fundamentals.parquet"   # optional FMP solvency snapshot (needs FMP_API_KEY)
+NEWS_CACHE_FILE_LONGTERM = V2_CACHE_DIR / "news_candidates_longterm.parquet"
+CATALYST_CACHE_FILE_LONGTERM = V2_CACHE_DIR / "gemini_catalyst_scores_v2_longterm.parquet"
+FUNDAMENTALS_CACHE_FILE = V2_CACHE_DIR / "fmp_fundamentals.parquet"   # optional FMP solvency snapshot (needs FMP_API_KEY)
 NLP_SOLVENCY_VETO_MIN = 0.60               # v2 Rule 3: veto when solvency_risk_score >= this
 NLP_MACRO_PANIC_VIX = 50.0                 # v2 macro-panic adaptation: at/above this VIX, Rule 2 does not veto
 
@@ -95,6 +126,7 @@ INTRADAY_FETCH_MINUTES = 30      # 30-min SIP bars aggregated to RTH-anchored 1H
 START_DATE = "2021-01-04"        # first session eligible for signals
 END_DATE = "2026-10-30"          # pinned: a floating "today" makes runs non-reproducible
 DESIGN_END = "2023-12-29"        # design sample <= this date; holdout after. Tune on design only.
+HOLDOUT_START = "2024-01-02"     # first holdout session (v2 reporting windows)
 WARMUP_CALENDAR_DAYS = 160       # extra history fetched before START_DATE for rolling windows (1H bars, and the
                                  # date the tactical sleeve's daily ATR is seeded from - changing it moves Sleeve 1)
 WARMUP_CALENDAR_DAYS_DAILY = 800 # 1D bars only: ~550 sessions, so the 252d / 504d rolling peaks are warm on START_DATE
@@ -238,11 +270,21 @@ _PANIC_HAMMER = dataclasses.replace(
     hammer_close_pos_min=0.60, require_green_bar=True,
 )
 
+# v2 short sleeve: bear-market rally fade on SPY + the 12 sector ETFs (no single-stock survivorship bias, liquid,
+# low borrow). Pre-registered centre spec (outputs/research/preregistration.json, H3): SMA(100) falling over 20 sessions,
+# close below it, Wilder RSI(2) >= 90 at the signal close; short at the next open.
+_ETF_RALLY_FADE = dataclasses.replace(
+    _BASE_SCANNER, scan_timeframe="1D", signal_mode="rally_fade", directions=("short",),
+    natr_min=0.0, natr_max=25.0, min_dollar_volume=50e6, min_price=10.0, signal_cooldown_days=0,
+    fade_trend_sma=100, fade_slope_lookback=20, fade_rsi_period=2, fade_rsi_min=90.0,
+)
+
 SCANNER_PROFILES: Dict[str, ScannerParams] = {
     "base": _BASE_SCANNER, "refined": _REFINED_SCANNER,
     "refined_swing_v2": _SWING_V2_SCANNER,    # refined filters + $100M liquidity floor; barriers / caps / layers differ
     "capitulation_etf": _CAPITULATION_ETF, "capitulation_stock": _CAPITULATION_STOCK,
     "gap_pead": _GAP_PEAD, "panic_hammer": _PANIC_HAMMER,
+    "etf_rally_fade": _ETF_RALLY_FADE,         # v2 short sleeve (H3)
 }
 ACTIVE_PROFILE = "refined"       # main.py --profile overrides
 SCANNER = SCANNER_PROFILES[ACTIVE_PROFILE]
@@ -351,6 +393,132 @@ MULTI_SLEEVE_PROFILES: Dict[str, dict] = {
         portfolio_sim=CONFLUENCE_SIM,
         cost_stress=True),
 }
+
+
+# --------------------------------------------------------------------------------------
+# Version 2: long + short books (backtest.ls_book; main.py --profile trident_v2_lo | trident_v2_ls)
+# --------------------------------------------------------------------------------------
+FADE_BARRIERS = BarrierParams(sl_atr_mult=1.5, tp_atr_mult=2.0, vertical_days=5, tie_break="stop_first",
+                              tp_mode="fixed_atr", gap_exit_atr=1.0)      # H3 centre geometry (asymmetric, short)
+PROFILE_SETTINGS["etf_rally_fade"] = dict(          # single-sleeve run: main.py --offline --profile etf_rally_fade
+    universe=[MARKET_BENCHMARK] + SECTOR_ETFS, path_timeframe="1D", barriers=FADE_BARRIERS,
+    portfolio=PortfolioParams(max_concurrent_positions=4, priority_col="signal_strength", priority_ascending=False),
+    portfolio_sim=PortfolioSimParams(risk_pct=0.005, sizing="risk", idle="tbill", max_gross_leverage=2.0),
+    use_llm=False, use_ml=False, separate_outputs=True, cost_stress=True, survivorship_biased=False)
+# Simulator defaults of every v2 book = the confluence_v1 book's (1%/R, T-bill idle, 2x gross cap) + short settings.
+V2_BOOK_SIM_DEFAULTS = dict(initial_capital=100_000.0, risk_pct_long=0.01, risk_pct_short=0.01, max_gross_leverage=2.0,
+                            max_short_gross=None, idle="tbill", margin_spread=0.015, borrow_bps=100.0)
+V2_BORROW_STRESS_BPS = (100.0, 300.0)       # short borrow, bps / yr on open short notional (base, stress)
+# v2 book specs. trident_v2_lo = the unchanged confluence_v1 long book (regression lock). trident_v2_ls is written
+# here verbatim from outputs/research/freeze.json after the design-locked selection (tests assert they are identical).
+V2_BOOK_PROFILES: Dict[str, dict] = {
+    "trident_v2_lo": {"long": {"portfolio": "L0"}, "sleeves": [], "sim": {}},
+    # Frozen 2026-11-21 14:17:47 PST by research/v2_ls_lab.py (status: best_attempt_not_promoted - no candidate passed
+    # G1 + G2 on 2019-2023; the pre-registered fallback picked the highest 2019-2023 Sharpe: L0 + H1 paired
+    # panic_hammer). One-shot 2024-2026 check: G3 FAILED (see outputs/research/v2_short_implementation_report.md).
+    "trident_v2_ls": {"long": {"portfolio": "L0"},
+                      "sleeves": [{"kind": "ph_pair", "hedge": "sector", "ratio_mode": "beta", "ratio_clip": [0.5, 1.5],
+                                   "ratio_scale": 1.0}],
+                      "sim": {}},
+    "trident_v2_regime_ls": {"long": {"portfolio": "L0"},
+                             "sleeves": [{"kind": "regime_overlay", "mode": "beta_hedge",
+                                          "active_regimes": ["BEAR_ACTIVE"], "use_sub_regime": True,
+                                          "weight": 1.0, "max_frac_equity": 1.0, "band": 0.01,
+                                          "regime": {"trend_sma": 50, "slope_lookback": 10, "chop_period": 14,
+                                                     "chop_threshold": 55.0, "breadth_sma": 50,
+                                                     "bull_breadth_min": 0.5, "bear_breadth_max": 0.45,
+                                                     "vix_sma": 10, "vix_bear_min": 18.0, "min_persist": 1}}],
+                             "sim": {}},
+}
+V2_LS_PROMOTED = False            # G1 / G2 / G3 not all passed: the v2 default book stays long-only
+V2_REGIME_PROMOTED = False        # updated only if research/v2_regime_lab.py passes G1, G2 and G3
+V2_DEFAULT_BOOK = "trident_v2_ls" if V2_LS_PROMOTED else "trident_v2_lo"
+
+# --------------------------------------------------------------------------------------
+# Version 3: statistical regime books (Causal Gaussian HMM vs Statistical Jump Model)
+# --------------------------------------------------------------------------------------
+V3_BOOK_PROFILES: Dict[str, dict] = {
+    "trident_v3_regime_ls": {
+        "long": {"portfolio": "L0"},
+        "sleeves": [{
+            "kind": "stat_regime_overlay",
+            "eval_start": "2018-10-29",
+            "min_train_days": 252,
+            "refit_every": 21,
+            "z_clip": 5.0,
+            "n_init": 3,
+            "seed": 42,
+            "band": 0.01,
+            "model_kind": "cjm",
+            "n_states": 3,
+            "lam": 15.0,
+            "grid_step": 0.2,
+            "mode": "equity_short",
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "use_prob": True,
+        }],
+        "sim": {},
+    },
+}
+V3_PROMOTED = False               # updated ONLY if research/v3_regime_lab.py passes G1, G2 and G3
+V3_DEFAULT_BOOK = "trident_v3_regime_ls" if V3_PROMOTED else "trident_v2_lo"
+
+# --------------------------------------------------------------------------------------
+# Version 3b: pre-sample-calibrated macro-only regime books (features/regime_v3b.py, backtest/v3b_book.py)
+# --------------------------------------------------------------------------------------
+# Written verbatim from outputs/research/v3b_regime/freeze.json (frozen 2026-11-21 21:40:59 PST by
+# research/v3b_regime_lab.py, status best_attempt_not_promoted: no candidate passed G0 (2007-2018 macro screen) AND G1
+# (2019-2023); the pre-registered fallback froze the highest 2019-2023 Sharpe candidate, G1_cjmgate_eq50 = v3's CJM
+# p_bear x I(VIX > EMA10 VIX), 50% equity SPY short). tests/test_v3b_regime.py asserts this equals the freeze.
+V3B_BOOK_PROFILES: Dict[str, dict] = {
+    "trident_v3b_regime": {
+        "long": {"portfolio": "L0"},
+        "v3b": {
+            "signal": {"family": "cjm_gate", "n_states": 3, "lam": 15.0, "grid_step": 0.2, "refit_every": 21,
+                       "min_train_days": 756, "eval_start": "2010-01-04", "gate": "ema10"},
+            "use_vix3m": True,
+            "overlay": {"mode": "equity_short", "weight": 0.5, "max_frac_equity": 0.5, "band": 0.01},
+            "throttle": None,
+        },
+        "sim": {},
+    },
+}
+V3B_PROMOTED = False              # updated ONLY if research/v3b_regime_lab.py passes G0, G1 and G2
+V3B_DEFAULT_BOOK = "trident_v3b_regime" if V3B_PROMOTED else "trident_v2_lo"
+
+# --------------------------------------------------------------------------------------
+# Version 4 (v4_final): L1 + R2 audit books (research/v4_audit_lab.py). The specs are the FROZEN a-priori L1 / R2 /
+# V1_tsgate_eq50 definitions - v4 tuned nothing on 2019-2026. The status flags below are written ONLY from
+# outputs/research/v4/verdict.json (gates G1-G5 locked in outputs/research/v4_preregistration.json).
+# --------------------------------------------------------------------------------------
+_V4_R2_REGIME = {"trend_sma": 50, "slope_lookback": 10, "chop_period": 14, "chop_threshold": 55.0, "breadth_sma": 50,
+                 "bull_breadth_min": 0.50, "bear_breadth_max": 0.45, "vix_sma": 10, "vix_bear_min": 18.0, "min_persist": 1}
+V4_BOOK_PROFILES: Dict[str, dict] = {
+    "trident_v4_l1_r2": {"long": {"portfolio": "L1"},
+                         "sleeves": [{"kind": "regime_overlay", "mode": "equity_short", "active_regimes": ["BEAR_ACTIVE"],
+                                      "use_sub_regime": True, "weight": 0.50, "max_frac_equity": 0.50, "band": 0.01,
+                                      "regime": dict(_V4_R2_REGIME)}],
+                         "sim": {}},
+    "trident_v4_l1_v1": {"long": {"portfolio": "L1"},
+                         "v3b": {"signal": {"family": "ts_gate", "curve_min": 0.0, "soft_width": 0.0, "trend_sma": 50,
+                                            "slope_lookback": 10, "require_trend": True, "impulse": "sma10"},
+                                 "use_vix3m": True,
+                                 "overlay": {"mode": "equity_short", "weight": 0.50, "max_frac_equity": 0.50,
+                                             "band": 0.01},
+                                 "throttle": None},
+                         "sim": {}},
+    "trident_v4_l1_lo": {"long": {"portfolio": "L1"}, "sleeves": [], "sim": {}},
+}
+# main.py --friction presets for book profiles (round-trip bps, borrow bps / yr, idle cash mode)
+V4_FRICTION_PRESETS: Dict[str, dict] = {"base": {"rt_bps": 10.0, "borrow_bps": 100.0, "idle": "tbill"},
+                                        "realistic": {"rt_bps": 20.0, "borrow_bps": 200.0, "idle": "none"},
+                                        "adverse": {"rt_bps": 30.0, "borrow_bps": 300.0, "idle": "none"}}
+V4_STATUS = "NOT_ELIGIBLE"        # from outputs/research/v4/verdict.json (LIVE_ELIGIBLE | PAPER_TRADE_AND_PIT_VALIDATION_REQUIRED | PAPER_ONLY | NOT_ELIGIBLE)
+V4_CANDIDATE: Optional[str] = "L1+R2"         # book the verdict refers to (a research label, not a live default)
+V4_LIVE_ELIGIBLE = False                      # True ONLY if the v4 verdict passes every gate G1-G5 (it did not: G1, G3, G5 failed)
+V4_LIVE_DEFAULT_BOOK: Optional[str] = None    # never set unless V4_LIVE_ELIGIBLE
+V4_ACTIVE_PROFILE: Optional[str] = V4_LIVE_DEFAULT_BOOK   # no live-trading default: v4 profiles run as research / paper
 
 
 def profile_setting(profile: str, key: str, default=None):

@@ -166,7 +166,7 @@ def test_candidates_enter_next_session_on_daily_scan(daily, sector_daily, vix):
 def test_parity_on_cached_bars(profile, tf):
     from data.alpaca_loader import load_vix_daily
     params = config.SCANNER_PROFILES[profile]
-    vix = load_vix_daily(config.VIX_CACHE_FILE)
+    vix = load_vix_daily(config.VIX_CACHE_FILE, read_fallback=config.SHARED_CACHE_DIR / "vix_daily.parquet")
     sym, sec = ("SPY", "SPY") if profile == "capitulation_etf" else ("NVDA", "SMH")
     d = load_cached(sym, "1D")
     f = panel(load_cached(sym, tf), load_cached(sec, tf), d, vix, params)

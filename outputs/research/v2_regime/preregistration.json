@@ -1,0 +1,1395 @@
+{
+  "title": "Project Trident v2 - Bull / Bear / Chop market-regime study, pre-registration",
+  "note": "Written before any R1-R5 discovery metric is computed; never overwritten afterwards.",
+  "data": "offline cache only (85 surviving large caps + SPY + 12 sector ETFs + VIX, 1D 2018-10 -> 2026-10).",
+  "windows": {
+    "design": "2019-01-02 -> 2023-12-29, bars truncated at 2023-12-29 (sub-windows 2019-20 and 2021-23)",
+    "holdout": "2024-01-02 -> 2026-10-30, evaluated ONCE after freeze.json",
+    "also_reported": "2021-01-04 -> 2026-10-30 and 2019-01-02 -> 2026-10-30, every calendar year"
+  },
+  "transparency": "The 85-stock 2024-2026 window was previously visible in v1 and v2_ls reports; therefore 2024-2026 is a one-shot confirmation with plateau, sub-window replication, timing/random nulls and per-year checks.",
+  "regime_definition": {
+    "trend_sma": 50,
+    "slope_lookback": 10,
+    "chop_period": 14,
+    "chop_threshold": 55.0,
+    "breadth_sma": 50,
+    "bull_breadth_min": 0.5,
+    "bear_breadth_max": 0.45,
+    "vix_sma": 10,
+    "vix_bear_min": 18.0,
+    "min_persist": 1
+  },
+  "candidates": {
+    "R1_bear_overlay": {
+      "class": "hedge",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR"
+            ],
+            "use_sub_regime": false,
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "why": "Classic 3-state Bull/Bear/Chop SPY equity short (50% notional) active whenever regime == BEAR."
+    },
+    "R2_active_bear_overlay": {
+      "class": "hedge",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "why": "Velocity-aware BEAR_ACTIVE SPY equity short (50% notional) while fear is expanding (VIX > SMA10), flattening immediately in BEAR_RECOVERY to avoid getting run over by V-shaped rebounds."
+    },
+    "R3_active_bear_beta_hedge": {
+      "class": "hedge",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "beta_hedge",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "why": "Beta-hedges open longs 1.0x ONLY during BEAR_ACTIVE, releasing longs unhedged in BEAR_RECOVERY."
+    },
+    "R4_active_bear_etf_short": {
+      "class": "alpha",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_etf_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "etf_sma": 20,
+            "mom_lookback": 20,
+            "top_k": 3,
+            "require_red_bar": true,
+            "sl_atr": 1.5,
+            "tp_atr": 2.0,
+            "vertical_days": 5,
+            "gap_exit_atr": 1.0,
+            "max_concurrent": 4,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {
+          "risk_pct_short": 0.005,
+          "max_short_gross": 1.0
+        }
+      },
+      "why": "Discrete weak-sector / SPY breakdown shorts strictly inside BEAR_ACTIVE with tight 1.5/2.0 ATR barriers, 5-day vertical, and 1.0 ATR gap circuit breaker."
+    },
+    "R5_dynamic_regime_router": {
+      "class": "hedge",
+      "spec": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_long_router",
+            "pair_hedge_sleeves": [
+              "panic_hammer"
+            ],
+            "pair_hedge_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "hedge": "sector",
+            "ratio_mode": "beta",
+            "ratio_clip": [
+              0.5,
+              1.5
+            ],
+            "ratio_scale": 1.0,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          },
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.35,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "why": "Full 3-state Bull/Bear/Chop router: pair-hedges panic_hammer longs only in BEAR_ACTIVE while leaving BEAR_RECOVERY/CHOP/BULL longs unhedged, plus a 35% SPY equity short during BEAR_ACTIVE."
+    }
+  },
+  "neighbours": {
+    "R1_bear_overlay": {
+      "N1a_sma40": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR"
+            ],
+            "use_sub_regime": false,
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 40,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N1b_sma100": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR"
+            ],
+            "use_sub_regime": false,
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 100,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N1c_w025": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR"
+            ],
+            "use_sub_regime": false,
+            "weight": 0.25,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N1d_w075": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR"
+            ],
+            "use_sub_regime": false,
+            "weight": 0.75,
+            "max_frac_equity": 0.75,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "R2_active_bear_overlay": {
+      "N2a_sma40": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 40,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N2b_sma100": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 100,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N2c_vix5": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 5,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N2d_vix20": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 20,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N2e_w025": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.25,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N2f_w075": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.75,
+            "max_frac_equity": 0.75,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "R3_active_bear_beta_hedge": {
+      "N3a_w050": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "beta_hedge",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.5,
+            "max_frac_equity": 1.0,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N3b_sma40": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "beta_hedge",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 40,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N3c_sma100": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "beta_hedge",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 100,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N3d_vix5": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "beta_hedge",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 5,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N3e_vix20": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_overlay",
+            "mode": "beta_hedge",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 1.0,
+            "max_frac_equity": 1.0,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 20,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      }
+    },
+    "R4_active_bear_etf_short": {
+      "N4a_sma40": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_etf_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "etf_sma": 20,
+            "mom_lookback": 20,
+            "top_k": 3,
+            "require_red_bar": true,
+            "sl_atr": 1.5,
+            "tp_atr": 2.0,
+            "vertical_days": 5,
+            "gap_exit_atr": 1.0,
+            "max_concurrent": 4,
+            "regime": {
+              "trend_sma": 40,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {
+          "risk_pct_short": 0.005,
+          "max_short_gross": 1.0
+        }
+      },
+      "N4b_sma100": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_etf_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "etf_sma": 20,
+            "mom_lookback": 20,
+            "top_k": 3,
+            "require_red_bar": true,
+            "sl_atr": 1.5,
+            "tp_atr": 2.0,
+            "vertical_days": 5,
+            "gap_exit_atr": 1.0,
+            "max_concurrent": 4,
+            "regime": {
+              "trend_sma": 100,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {
+          "risk_pct_short": 0.005,
+          "max_short_gross": 1.0
+        }
+      },
+      "N4c_vix5": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_etf_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "etf_sma": 20,
+            "mom_lookback": 20,
+            "top_k": 3,
+            "require_red_bar": true,
+            "sl_atr": 1.5,
+            "tp_atr": 2.0,
+            "vertical_days": 5,
+            "gap_exit_atr": 1.0,
+            "max_concurrent": 4,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 5,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {
+          "risk_pct_short": 0.005,
+          "max_short_gross": 1.0
+        }
+      },
+      "N4d_vix20": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_etf_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "etf_sma": 20,
+            "mom_lookback": 20,
+            "top_k": 3,
+            "require_red_bar": true,
+            "sl_atr": 1.5,
+            "tp_atr": 2.0,
+            "vertical_days": 5,
+            "gap_exit_atr": 1.0,
+            "max_concurrent": 4,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 20,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {
+          "risk_pct_short": 0.005,
+          "max_short_gross": 1.0
+        }
+      },
+      "N4e_sl10": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_etf_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "etf_sma": 20,
+            "mom_lookback": 20,
+            "top_k": 3,
+            "require_red_bar": true,
+            "sl_atr": 1.0,
+            "tp_atr": 2.0,
+            "vertical_days": 5,
+            "gap_exit_atr": 1.0,
+            "max_concurrent": 4,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {
+          "risk_pct_short": 0.005,
+          "max_short_gross": 1.0
+        }
+      },
+      "N4f_sl20": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_etf_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "etf_sma": 20,
+            "mom_lookback": 20,
+            "top_k": 3,
+            "require_red_bar": true,
+            "sl_atr": 2.0,
+            "tp_atr": 2.0,
+            "vertical_days": 5,
+            "gap_exit_atr": 1.0,
+            "max_concurrent": 4,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {
+          "risk_pct_short": 0.005,
+          "max_short_gross": 1.0
+        }
+      },
+      "N4g_v3": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_etf_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "etf_sma": 20,
+            "mom_lookback": 20,
+            "top_k": 3,
+            "require_red_bar": true,
+            "sl_atr": 1.5,
+            "tp_atr": 2.0,
+            "vertical_days": 3,
+            "gap_exit_atr": 1.0,
+            "max_concurrent": 4,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {
+          "risk_pct_short": 0.005,
+          "max_short_gross": 1.0
+        }
+      },
+      "N4h_v7": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_etf_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "etf_sma": 20,
+            "mom_lookback": 20,
+            "top_k": 3,
+            "require_red_bar": true,
+            "sl_atr": 1.5,
+            "tp_atr": 2.0,
+            "vertical_days": 7,
+            "gap_exit_atr": 1.0,
+            "max_concurrent": 4,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {
+          "risk_pct_short": 0.005,
+          "max_short_gross": 1.0
+        }
+      }
+    },
+    "R5_dynamic_regime_router": {
+      "N5a_w020": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_long_router",
+            "pair_hedge_sleeves": [
+              "panic_hammer"
+            ],
+            "pair_hedge_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "hedge": "sector",
+            "ratio_mode": "beta",
+            "ratio_clip": [
+              0.5,
+              1.5
+            ],
+            "ratio_scale": 1.0,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          },
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.2,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N5b_w050": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_long_router",
+            "pair_hedge_sleeves": [
+              "panic_hammer"
+            ],
+            "pair_hedge_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "hedge": "sector",
+            "ratio_mode": "beta",
+            "ratio_clip": [
+              0.5,
+              1.5
+            ],
+            "ratio_scale": 1.0,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          },
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.5,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N5c_sma40": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_long_router",
+            "pair_hedge_sleeves": [
+              "panic_hammer"
+            ],
+            "pair_hedge_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "hedge": "sector",
+            "ratio_mode": "beta",
+            "ratio_clip": [
+              0.5,
+              1.5
+            ],
+            "ratio_scale": 1.0,
+            "regime": {
+              "trend_sma": 40,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          },
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.35,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 40,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N5d_sma100": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_long_router",
+            "pair_hedge_sleeves": [
+              "panic_hammer"
+            ],
+            "pair_hedge_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "hedge": "sector",
+            "ratio_mode": "beta",
+            "ratio_clip": [
+              0.5,
+              1.5
+            ],
+            "ratio_scale": 1.0,
+            "regime": {
+              "trend_sma": 100,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          },
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.35,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 100,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 10,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N5e_vix5": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_long_router",
+            "pair_hedge_sleeves": [
+              "panic_hammer"
+            ],
+            "pair_hedge_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "hedge": "sector",
+            "ratio_mode": "beta",
+            "ratio_clip": [
+              0.5,
+              1.5
+            ],
+            "ratio_scale": 1.0,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 5,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          },
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.35,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 5,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      },
+      "N5f_vix20": {
+        "long": {
+          "portfolio": "L0"
+        },
+        "sleeves": [
+          {
+            "kind": "regime_long_router",
+            "pair_hedge_sleeves": [
+              "panic_hammer"
+            ],
+            "pair_hedge_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "hedge": "sector",
+            "ratio_mode": "beta",
+            "ratio_clip": [
+              0.5,
+              1.5
+            ],
+            "ratio_scale": 1.0,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 20,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          },
+          {
+            "kind": "regime_overlay",
+            "mode": "equity_short",
+            "active_regimes": [
+              "BEAR_ACTIVE"
+            ],
+            "use_sub_regime": true,
+            "weight": 0.35,
+            "max_frac_equity": 0.5,
+            "band": 0.01,
+            "regime": {
+              "trend_sma": 50,
+              "slope_lookback": 10,
+              "chop_period": 14,
+              "chop_threshold": 55.0,
+              "breadth_sma": 50,
+              "bull_breadth_min": 0.5,
+              "bear_breadth_max": 0.45,
+              "vix_sma": 20,
+              "vix_bear_min": 18.0,
+              "min_persist": 1
+            }
+          }
+        ],
+        "sim": {}
+      }
+    }
+  },
+  "G1_hedge": [
+    "added to L0, raises Sharpe AND Calmar AND reduces MaxDD % in 2019-20 AND in 2021-23 (separate sims)",
+    ">=5 overlay episodes and >=50 hedged days in 2019-2023",
+    "beats the constant-ratio timing null (same mode, constant h = 2019-2023 mean) on 2019-2023 Sharpe AND Calmar"
+  ],
+  "G1_alpha": [
+    "mean net R > 0 in 2019-20 AND 2021-23",
+    "lift vs k>=20 matched random ETF shorts > 0 in 2019-20 AND 2021-23",
+    "pooled 2019-2023 lift t >= 2.0 and Holm-adjusted one-sided p <= 0.05",
+    "pooled mean net R at 20 bps RT + 100 bps borrow > 0; n >= 50 pooled and >= 15 per sub-window",
+    "SPY-hedged h=5 excess (short sign, sector-ETF trades) > 0 in 2019-20 AND 2021-23"
+  ],
+  "G2_portfolio": [
+    "L0 + candidate vs L0 on 2019-2023 (locked) at base AND 20 bps RT + 100 bps borrow: strictly higher Sharpe, Sortino, Calmar and P&L; strictly smaller MaxDD % and MaxDD $",
+    "bull years 2019 / 2021 / 2023: return >= L0's - 1.0 pp",
+    "plateau: >= ceil(0.75 * n_neighbours) pre-registered neighbours beat L0 on 2019-2023 Sharpe AND Calmar"
+  ],
+  "G3_holdout": [
+    "frozen book vs confluence_v1 on 2024-2026, 2021-2026 and 2019-2026 at base AND 20 bps RT + 100 bps borrow: higher Sharpe, Sortino, Calmar, P&L and smaller MaxDD % and $",
+    "net P&L > 0 at 30 bps RT + 300 bps borrow in every window",
+    "bull years 2024 / 2025 / 2026: return >= confluence_v1's - 1.0 pp"
+  ],
+  "selection": "Include every candidate passing G1 + G2 (combining by greedy Calmar improvement if multiple); if none passes both G1 and G2, select best attempt among G2-passers by Calmar (else highest 2019-2023 Sharpe) as best_attempt_not_promoted.",
+  "written": "2026-11-21 18:04:30 Pacific Standard Time",
+  "script_sha16": "0fe8a44fd85c79da"
+}

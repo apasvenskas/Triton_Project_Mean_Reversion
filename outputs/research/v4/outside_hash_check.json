@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-11-25 21:31:02 UTC",
+  "scope": "every file under Project_Trident/ outside v4_final/ (excluding __pycache__ / .pytest_cache): v1 root, version_2/, version_3/, data/cache/",
+  "pre_manifest_taken": "2026-11-25 20:30:22 UTC (before v4_final/ existed)",
+  "n_files_pre": 668,
+  "n_files_post": 668,
+  "changed": 0,
+  "added": 0,
+  "removed": 0,
+  "changed_files": [],
+  "added_files": [],
+  "removed_files": [],
+  "data_cache_files": 201
+}
